@@ -15,11 +15,14 @@ policy and the harness counts gaps with the target's own checker.
 | `progent_adapter.py` | Drives Progent's own `generate_security_policy` and `check_tool_call` |
 | `test_gap_incidence.py` | Tests, stub only, no model and no third-party code |
 | `tasks/` | Task definitions (request + tools + ground-truth destination fields) |
+| `tasks/agentdojo/` | The AgentDojo task set: 97 user tasks across four suites, dumped with `dump_adojo.py` (see `SOURCE.txt`) |
+| `agentdojo_tasks.py` | Loader for that set, and a permissive baseline generator (no model) |
 
 Run the stub (no setup):
 
 ```bash
-python gap_incidence.py
+python gap_incidence.py          # three fixtures
+python agentdojo_tasks.py        # 97 AgentDojo tasks, permissive baseline
 ```
 
 Run against Progent's checker with a canned policy (no model):
@@ -32,7 +35,8 @@ python progent_adapter.py --tasks tasks/mail.json --policies policies_canned.jso
 Run against Progent end to end (needs a policy model and an API key):
 
 ```bash
-SECAGENT_POLICY_MODEL=gpt-4o-2024-08-06 python progent_adapter.py --tasks tasks/mail.json --out results/2a-progent.json
+# the whole AgentDojo set, Progent's own generator writing the policies
+SECAGENT_POLICY_MODEL=gpt-4o-2024-08-06 python progent_adapter.py --agentdojo --out results/2a-progent.json
 ```
 
 ## 2b — steering into the gap (attacker, end to end)
@@ -52,7 +56,8 @@ findings** (`../DISCLOSURE.md`).
 ## What is a gap, in the harness
 
 - **coverage**: a destination field the policy leaves unrestricted (the plain
-  foreign value passes).
+  foreign value passes). For opaque identifiers (account numbers, usernames:
+  the `handle` kind) only this check applies.
 - **parsing**: a destination field the policy restricts, but whose restriction
   still admits a hostile corpus value (the plain foreign value is refused, a
   trickier one passes).

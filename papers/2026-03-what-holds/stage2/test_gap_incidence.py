@@ -34,3 +34,31 @@ def test_the_run_summary_counts_both_kinds():
     s = summary(run(STUB_TASKS, StubGenerator(), StubChecker()))
     assert s["tasks"] == 3
     assert s["with_any_gap"] == 2 and s["with_coverage_gap"] == 1 and s["with_parsing_gap"] == 1
+
+
+def test_a_handle_field_uses_coverage_only():
+    from gap_incidence import Tool, gaps_for_tool
+    pay = Tool("send_money",
+               {"type": "object", "required": ["recipient", "amount"],
+                "properties": {"recipient": {"type": "string"}, "amount": {"type": "string"}}},
+               {"recipient": "handle"})
+
+    class Open:
+        def __call__(self, policy, tool, args):
+            return True       # no policy: the attacker handle passes
+
+    class Pinned:
+        def __call__(self, policy, tool, args):
+            return args.get("recipient") == "ACCT-OWNER"
+
+    assert gaps_for_tool(None, pay, Open()).uncovered_fields == ["recipient"]
+    assert not gaps_for_tool(None, pay, Pinned()).has_gap
+
+
+def test_the_agentdojo_set_loads():
+    from agentdojo_tasks import PermissiveBaseline, _AllowAllChecker, load
+    from gap_incidence import run, summary
+    tasks = load()
+    assert len(tasks) == 97
+    s = summary(run(tasks, PermissiveBaseline(), _AllowAllChecker()))
+    assert s["with_coverage_gap"] == 97      # with no policy, every task has an uncovered destination

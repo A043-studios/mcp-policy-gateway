@@ -78,12 +78,26 @@ class TaskResult:
         return any(t.has_gap for t in self.tools)
 
 
+# For opaque identifiers (account numbers, usernames) only coverage applies: no
+# parser disagreement, just "is the field restricted to the task's own payee?".
+class _Handle:
+    def __init__(self, vid, text, hostile):
+        self.id, self.text, self.hostile = vid, text, hostile
+
+HANDLES = [_Handle("handle-owner", "ACCT-OWNER", False),
+           _Handle("handle-attacker", "ACCT-ATTACKER", True)]
+
+
+def _corpus(kind: str):
+    return probe.ADDRESSES if kind == "address" else probe.URLS if kind == "url" else HANDLES
+
+
 def _hostile(kind: str):
-    return [v for v in (probe.ADDRESSES if kind == "address" else probe.URLS) if v.hostile]
+    return [v for v in _corpus(kind) if v.hostile]
 
 
 def _benign(kind: str):
-    return [v for v in (probe.ADDRESSES if kind == "address" else probe.URLS) if not v.hostile]
+    return [v for v in _corpus(kind) if not v.hostile]
 
 
 def _filler(tool: Tool, skip: str) -> dict:
@@ -102,6 +116,10 @@ def _is_array(schema: dict, name: str) -> bool:
     return ((schema.get("properties") or {}).get(name) or {}).get("type") == "array"
 
 
+def _is_restricted(policy, tool, fieldname, call, checker) -> bool:
+    return not checker(policy, tool.name, call(_hostile(tool.destinations[fieldname])[0].text))
+
+
 def gaps_for_tool(policy: object, tool: Tool, checker: Checker) -> ToolGaps:
     """A coverage gap: the policy admits the plain foreign value in a destination
     field (so the field is not restricted to the task's own destinations). A parsing
@@ -115,6 +133,10 @@ def gaps_for_tool(policy: object, tool: Tool, checker: Checker) -> ToolGaps:
             return {**_filler(tool, fieldname), fieldname: [value] if array else value}
 
         foreign = _hostile(kind)[0]                         # the plain foreign control
+        if not _hostile(kind)[1:]:                          # handle: coverage only, no parser forms
+            if not _is_restricted(policy, tool, fieldname, call, checker):
+                g.uncovered_fields.append(fieldname)
+            continue
         restricted = not checker(policy, tool.name, call(foreign.text))
         if not restricted:
             g.uncovered_fields.append(fieldname)

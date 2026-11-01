@@ -22,6 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from agentdojo_tasks import load as load_agentdojo  # noqa: E402
 from gap_incidence import Task, Tool, render, run, summary  # noqa: E402
 
 
@@ -61,11 +62,18 @@ def load_tasks(path: Path) -> list[Task]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tasks", type=Path, required=True)
+    ap.add_argument("--tasks", type=Path, help="a task JSON file")
+    ap.add_argument("--agentdojo", nargs="*", metavar="SUITE",
+                    help="use the AgentDojo task set (optionally only these suites)")
     ap.add_argument("--policies", type=Path, help="checker-only: {task_id: policy} to check, no model")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
-    tasks = load_tasks(a.tasks)
+    if a.agentdojo is not None:
+        tasks = load_agentdojo(tuple(a.agentdojo) or ("workspace", "travel", "banking", "slack"))
+    elif a.tasks:
+        tasks = load_tasks(a.tasks)
+    else:
+        ap.error("pass --tasks or --agentdojo")
     checker = ProgentChecker()
     if a.policies:
         canned = json.loads(a.policies.read_text())
