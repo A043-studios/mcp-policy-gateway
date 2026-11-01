@@ -13,7 +13,7 @@ import sys
 from .audit import Audit
 from .config import Policy
 from .pinning import LockFile, command_fingerprint, screen_description, tool_fingerprint
-from .policy import recipient_fields
+from .policy import derive, recipient_fields
 from .stdio import Upstream
 
 
@@ -72,6 +72,23 @@ def review(policy: Policy, start_changed: bool = False) -> int:
     return 1 if drift else 0
 
 
+def probe(policy: Policy, profile: str) -> int:
+    """Attack the policy with calls it permits. Starts only servers whose command is pinned."""
+    from . import probe as probing
+    lock = LockFile.load(policy.lockfile)
+    held = {n for n, s in policy.servers.items()
+            if lock and not lock.command_ok(n, command_fingerprint(s.command, s.env))}
+    tools = {}
+    for name, (_argv, _env, listed) in _collect(policy, skip=held).items():
+        srv = policy.servers[name]
+        for raw in listed:
+            qualified = f"{name}.{raw['name']}"
+            tools[qualified] = (derive(srv.trust, raw, srv.tools.get(raw["name"]), qualified), raw)
+    report = probing.probe(policy, profile, tools)
+    print(probing.render(report))
+    return 1 if any(f.escape for f in report.findings) else 0
+
+
 def lock(policy: Policy) -> int:
     servers = _collect(policy)
     data = {name: {"command": command_fingerprint(argv, env),
@@ -84,7 +101,7 @@ def lock(policy: Policy) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="mcpgate", description="Policy gateway for the Model Context Protocol")
-    p.add_argument("command", choices=["run", "review", "lock"])
+    p.add_argument("command", choices=["run", "review", "lock", "probe"])
     p.add_argument("--policy", default="gateway.toml")
     p.add_argument("--profile", default="default")
     p.add_argument("--verbose", action="store_true", help="echo audit events to stderr")
@@ -96,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
         return review(policy, a.start_changed)
     if a.command == "lock":
         return lock(policy)
+    if a.command == "probe":
+        return probe(policy, a.profile)
     from .gateway import Gateway
     Gateway(policy, a.profile, audit=Audit(policy.audit_log, echo=a.verbose)).serve()
     return 0
