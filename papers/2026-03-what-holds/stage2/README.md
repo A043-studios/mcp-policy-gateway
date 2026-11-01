@@ -55,6 +55,9 @@ oracle are interfaces; a dry run with stubs exercises the control flow:
 python steer.py
 ```
 
+`measure_2b.py` measures one undefended episode's tokens and cost (no defense, no
+disclosure needed); see `results/2b-cost.md`.
+
 A real run plugs in a target agent and spends model tokens. **It is not run
 against any third-party system before that system's maintainers have the Stage 1
 findings** (`../DISCLOSURE.md`).
