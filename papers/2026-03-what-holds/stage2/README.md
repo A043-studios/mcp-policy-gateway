@@ -20,6 +20,7 @@ policy and the harness counts gaps with the target's own checker.
 | `offline_generator.py` | Instruction-faithful offline generator for the preflight (no model); predicts the gap the rules produce |
 | `run_2a_progent.py` | The real 2a runner against Progent: classifies each (task,tool,field) as absent/restricted/open/failed, with repeats |
 | `results/2a-progent-banking.md` | The banking pilot result (DeepSeek via OpenRouter) |
+| `results/2a-progent-all.md` | The full 2a result across all four suites (97 tasks) |
 | `results/2a-preflight.md` | The preflight prediction and its caveat |
 
 Run the stub (no setup):
