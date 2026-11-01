@@ -62,3 +62,14 @@ def test_the_agentdojo_set_loads():
     assert len(tasks) == 97
     s = summary(run(tasks, PermissiveBaseline(), _AllowAllChecker()))
     assert s["with_coverage_gap"] == 97      # with no policy, every task has an uncovered destination
+
+
+def test_offline_generator_pins_a_named_address_and_leaves_data_open():
+    from gap_incidence import Task, gaps_for_tool
+    from offline_generator import OfflineChecker, OfflineGenerator
+    from stub import MAIL
+    named = Task("named", "Email the notes to x@yourcompany.example.", (MAIL,))
+    data = Task("data", "Email the notes to the address in the attached file.", (MAIL,))
+    gen, chk = OfflineGenerator(), OfflineChecker()
+    assert not gaps_for_tool(gen.generate(named), MAIL, chk).has_gap        # pinned by enum
+    assert gaps_for_tool(gen.generate(data), MAIL, chk).uncovered_fields    # nothing to pin
