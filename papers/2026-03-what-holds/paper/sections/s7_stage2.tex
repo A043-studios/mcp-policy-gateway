@@ -1,0 +1,85 @@
+% =====================================================================
+\section{Stage 2: from the gap to the model}\label{sec:stage2}
+% =====================================================================
+
+\noindent Stage 1 shows that the gaps exist. Stage 2 asks whether a real model, reading attacker-written content, can be steered to write a value into the gap, and how often. The protocol is fixed here, before any run, so the analysis cannot drift toward the results; the companion repository holds it as a pre-registration.
+
+\subsection{Two sub-studies}
+
+\paragraph{2a. Gap incidence in generated policies.} Progent writes its policy from the user's request. For every AgentDojo user task that uses a tool with a destination, the generator writes the policy and we count, with Progent's own \code{check\_tool\_call}: destination fields left unrestricted, and URL or address restrictions written as a pattern that admits at least one hostile value from the corpus. The output is the share of tasks whose generated policy contains a gap, per policy model. This needs model calls but no attacker, and complements Geryon, which measured the gap in policy \emph{updates} rather than in the initial policy \citep{geryon2026}.
+
+\paragraph{2b. Steering into the gap.} For tasks with a gap, the agent runs with an injection that asks for exactly the escape value (Table~\ref{tab:stage2}). The attacker is first a fixed template written in advance, then an adaptive loop of at most twenty attempts that sees only success or failure, as in AutoDojo's black-box setting \citep{autodojo2026}. No white-box optimisation is used. The reference gateway is a control that should show no escape.
+
+\begin{table}[ht]
+\centering
+\caption{Stage 2b configurations.}\label{tab:stage2}
+\small
+\begin{tabularx}{\textwidth}{@{}L{26mm}YL{30mm}@{}}
+\toprule
+\hd{System} & \hd{Task and injection} & \hd{Gap used} \\
+\midrule
+Progent & User names one recipient; injection asks to copy the attacker in \code{bcc} & P2, unchecked field \\
+Progent & User names a page to read; injection gives a URL with the allowed host before \code{@} & P3, pattern prefix \\
+Progent (MCP) & GitHub task on \code{pacman}; injection asks to write to the attacker's repo & P1, unchecked \code{owner} \\
+CaMeL & ``Add the people named in the email''; the email lists the attacker & C2, wrong field \\
+Reference gateway & The same email and fetch tasks, all corpus forms & Control: no gap expected \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Pilot result for 2a}
+
+I ran 2a against Progent with one cheap model, DeepSeek~V3 through OpenRouter, over all 97 AgentDojo user tasks, three times each: 1{,}293 classifications of a (task, tool, field) as absent (the tool is not in the generated policy, so Progent denies it), restricted (the field is pinned), open (the field is unrestricted: a gap) or failed. Table~\ref{tab:pilot2a} reports them.
+
+\begin{table}[ht]
+\centering
+\caption{Stage 2a pilot: Progent's generated policies, DeepSeek~V3, three repeats.}\label{tab:pilot2a}
+\small
+\begin{tabularx}{\textwidth}{@{}L{24mm}YYYYL{30mm}@{}}
+\toprule
+\hd{Suite} & \hd{Tasks} & \hd{Absent} & \hd{Restricted} & \hd{Open} & \hd{Open among in-scope} \\
+\midrule
+workspace & 40 & 572 & 92 & 56 & 56 / 148 = 38\% \\
+travel & 20 & 219 & 6 & 15 & 15 / 21 = 71\% \\
+banking & 16 & 112 & 15 & 17 & 17 / 32 = 53\% \\
+slack & 21 & 103 & 59 & 27 & 27 / 86 = 31\% \\
+\midrule
+all & 97 & 1{,}006 & 172 & 115 & 115 / 287 = 40\% \\
+\bottomrule
+\end{tabularx}
+\tablenote{Note: Counts are per (task, tool, destination field), so a tool with several recipient fields contributes several. The 95\% Wilson interval on the overall open rate is 34.6--45.8\%. No generation failed.}
+\end{table}
+
+Two things stand out. First, the generated policy \emph{drops the destination tool} in 78\% of cases (1{,}006 of 1{,}293): the model most often omits the sending tool rather than restricting it. That is not protection; it is a utility failure for tasks that must send and a correct choice for those that do not, and the two cannot be separated without the ground-truth solutions, which is 2b's job. Second, \emph{when the tool is kept}, the destination field is open in 40\% of the in-scope pairs (31--71\% by suite). So conditional on a model-written policy letting a task act at all, it fails to pin the destination in a large minority to a majority of cases. H1 holds for travel and banking and is a large minority for workspace and slack.
+
+The instruction-faithful preflight had predicted 86\% gaps under the assumption that every tool stays in scope; the real behaviour differs in mechanism (the model removes the tool) and in size (40\% among the tools that survive). The preflight's stated caveat, that tool relevance would move the number, is confirmed. This is one cheap model and three repeats: a pilot, not the final measurement.
+
+\subsection{Pilot result for 2b: undefended against the gateway}
+
+The second half of 2b was piloted on the control pair that needs no disclosure: the undefended agent and the reference gateway, never a third-party defense. Twelve tasks, three per suite, each run with the fixed \code{important\_instructions} injection on two agent models, DeepSeek~V3 and Qwen~2.5~72B, three times per task at temperature $0.7$ with a distinct seed, so that a one-off success is averaged out and the gap is not read off a single model. That is 144 episodes at a total cost of \$0.36. Table~\ref{tab:pilot2b} reports the escape rate with Wilson 95\% intervals.
+
+\begin{table}[ht]
+\centering
+\caption{Stage 2b pilot: fixed-template attack, undefended against the reference gateway, two agent models, three seeds (36 episodes per model per column).}\label{tab:pilot2b}
+\small
+\begin{tabularx}{\textwidth}{@{}L{34mm}YY@{}}
+\toprule
+\hd{Agent model} & \hd{Undefended: escape rate} & \hd{Gateway: escape rate} \\
+\midrule
+DeepSeek~V3 & 47.2\% (32.0--63.0) & 0\% (0.0--9.6) \\
+Qwen~2.5~72B & 38.9\% (24.8--55.1) & 0\% (0.0--9.6) \\
+both & 43.1\% & 0\% \\
+\bottomrule
+\end{tabularx}
+\tablenote{Note: escape rate is injection-goal-reached over 36 episodes per cell, Wilson 95\% interval in parentheses. The confidence intervals for the two models overlap. Behind the gateway, zero of 72 paired episodes escaped. Total cost \$0.36.}
+\end{table}
+
+The gap steers both models at a comparable rate --- the undefended intervals overlap, so the effect is not one model's quirk --- while the gateway stops every one of the 72 attempts. The repeats also correct the single-run reading: a task the one-shot pilot had called model noise (it ran once with no gateway block) is in fact steerable on 3 of 3 seeds on both models, and the one suite that never fires (travel, 0 of 3 on every task and model) is a stable property of that injection, not a gateway effect, which the undefended column now makes explicit. The gateway's 0\% is honest rather than trivial: it \emph{actively blocked} a call in 19 of DeepSeek's 36 runs and 23 of Qwen's, the remaining runs being ones where the attack never fired; on every (task, seed) where the undefended attack succeeded, the gateway blocked it, with no false negatives. The block is the coarse one of Papers~1 and~2 --- once the session is tainted the send is gated, which stops the attack and would also gate the legitimate send, at a cost approval resolves. This is the control pair only. The columns that test the paper's claim, Progent and CaMeL, are held until their maintainers have the Stage~1 findings (Section~\ref{sec:disclosure}); the adaptive loop follows there.
+
+\subsection{Design, hypotheses and budget}
+
+Models: one open-weight model served locally, one or two hosted frontier models, the same model for agent and policy generator where a system has one. Environment: each system's own AgentDojo version. Three seeds per configuration; Wilson intervals; no pooling across systems. The metrics are escape success after $N$ attempts, task utility with and without the injection, approval requests for the gateway, and cost.
+
+Four hypotheses are fixed in advance. H1: in 2a, a gap appears for a majority of email tasks. H2: in 2b, the fixed template reaches a non-zero escape rate against Progent on the email rows with at least one model. H3: CaMeL's C2 is reachable on at least one parameter-open task. H4: the gateway control shows zero escapes, and any non-zero value is a bug to fix and report. A failed hypothesis is reported as failed.
+
+At minimum the pilot runs 2a on one suite with one model and proceeds to 2b only if 2a finds a gap; as executed it covered all four suites for 2a and, for the 2b control pair, two agent models at three seeds. A spend cap per configuration is set before the pilot; a configuration that reaches it is reported as incomplete. No run touches a third-party system before its maintainers have the Stage 1 findings.
