@@ -22,8 +22,12 @@ paper or its branch is made public.
 
 | System | Finding | Channel | Sent | Response | Fix |
 |---|---|---|---|---|---|
-| CaMeL | C2 | private report | no | - | - |
-| CaMeL | C1, C3 | comment on PR #5 | no | - | PR open |
-| Progent | P1-P3 | email authors | no | - | - |
+| CaMeL | C2 | private report | 2026-11-02 (author-confirmed) | awaiting | - |
+| CaMeL | C1, C3 | comment on PR #5 | 2026-11-02 (author-confirmed) | awaiting | PR open |
+| Progent | P1-P3 | email authors | 2026-11-02 (author-confirmed) | awaiting | - |
 
 Update this table as reports go out and responses arrive, before publishing.
+
+On 2026-11-02 the author confirmed the reports were sent, which cleared the gate on
+the defended-system Stage 2b runs (Progent and CaMeL columns, and the adaptive
+attacker against them). Mark each row's response and fix as they arrive.
