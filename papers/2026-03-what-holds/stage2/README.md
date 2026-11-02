@@ -58,6 +58,10 @@ python steer.py
 `measure_2b.py` measures one undefended episode's tokens and cost (no defense, no
 disclosure needed); see `results/2b-cost.md`.
 
+`run_2b_fixed.py` runs the fixed-template 2b, undefended against the reference
+gateway (`gateway_defense.py`); see `results/2b-fixed.md`. No third-party defense,
+so no disclosure is needed. The Progent and CaMeL columns await disclosure.
+
 A real run plugs in a target agent and spends model tokens. **It is not run
 against any third-party system before that system's maintainers have the Stage 1
 findings** (`../DISCLOSURE.md`).
