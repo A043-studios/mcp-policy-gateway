@@ -29,7 +29,7 @@ A tool call is a map from fields to values. Let $F_T$ be the fields the tool rea
 A call admitted by $\pi$ delivers data outside $A_\pi$ only if at least one of the following holds:
 \begin{enumerate}
 \item \emph{Parsing}: for some $f \in F_E \cap F_T$, the call's value lies in $\G_f$.
-\item \emph{Coverage}: some $f \in F_T \setminus F_E$ holds a value with $\dest_{\rho_T}(v) \not\subseteq A_\pi$.
+\item \emph{Coverage}: some $f \in F_T \mathbin{\backslash} F_E$ holds a value with $\dest_{\rho_T}(v) \not\subseteq A_\pi$.
 \item \emph{Binding}: the decision does not depend on the value that determines the effect, because the policy checks another field, applies a condition the wrong way round, or relies on a label or annotation that does not describe the effect.
 \end{enumerate}
 \end{proposition}
