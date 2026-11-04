@@ -11,6 +11,7 @@
   UprightFont=Jost-400-normal, ItalicFont=Jost-400-italic,
   BoldFont=Jost-600-normal, BoldItalicFont=Jost-600-italic]
 \newfontfamily\headfont{Jost-700-normal}[Path=fonts/, Extension=.ttf, Scale=1.06]
+\newfontfamily\lightfont{Jost-300-normal}[Path=fonts/, Extension=.ttf, Scale=1.06]
 \newfontfamily\condfont{BarlowCondensed-600}[Path=fonts/, Extension=.ttf, BoldFont=BarlowCondensed-700, LetterSpace=6]
 \setmonofont{DejaVuSansMono.ttf}[Scale=0.82,
   BoldFont=DejaVuSansMono-Bold.ttf, ItalicFont=DejaVuSansMono-Oblique.ttf,
@@ -25,6 +26,13 @@
 \definecolor{muted}{HTML}{5E5A56}
 \definecolor{rulegray}{HTML}{D9D5CF}
 \definecolor{tint}{HTML}{F4F1EC}
+\definecolor{paper}{HTML}{F4F5EF}
+\newcommand{\condlabel}[1]{{\condfont\small\MakeUppercase{#1}}}
+
+% ---------- cover ----------
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{calc}
 
 % ---------- layout ----------
 \usepackage[a4paper,top=24mm,bottom=22mm,left=24mm,right=22mm,headsep=8mm,footskip=12mm,headheight=14pt]{geometry}
@@ -77,7 +85,37 @@
 
 \begin{document}
 
+% =====================================================================
+% COVER (matching main.tex)
+% =====================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[paper] (current page.south west) rectangle (current page.north east);
+  % visual, full bleed
+  \node[anchor=north, inner sep=0] at ($(current page.north)+(0,-42mm)$) {\includegraphics[width=\paperwidth]{figures/cover-visual.jpg}};
+  % logo and labels
+  \node[anchor=north west, inner sep=0] at ($(current page.north west)+(22mm,-18mm)$) {\includegraphics[height=9mm]{figures/logo_black.png}};
+  \node[anchor=north east, inner sep=0, text=ink, align=right] at ($(current page.north east)+(-22mm,-19mm)$)
+    {\condlabel{Working Paper No.\ 2026-03}\\[1pt]{{\color{brandgrey}\condlabel{Results supplement \textperiodcentered{} November 2026}}}};
+  % title block
+  \node[anchor=north west, inner sep=0, text width=166mm, align=left] at ($(current page.north west)+(22mm,-172mm)$)
+    {{\condfont\large\color{brandgrey}\MakeUppercase{Notes on agentic AI security, part three \textperiodcentered{} Supplement}}\\[5mm]
+     {\headfont\fontsize{41}{42}\selectfont\color{ink}WHAT HOLDS}\\[5mm]
+     {\lightfont\fontsize{17}{22}\selectfont\color{ink}Stage 2 results in full}};
+  % footer
+  \draw[ink, line width=0.6pt] ($(current page.south west)+(22mm,46mm)$) -- ($(current page.south east)+(-22mm,46mm)$);
+  \node[anchor=north west, inner sep=0, text=ink, align=left] at ($(current page.south west)+(22mm,40mm)$)
+    {{\headfont\large TIM GELZLEICHTER}};
+  \node[anchor=north east, inner sep=0, text=ink, align=right] at ($(current page.south east)+(-22mm,40mm)$)
+    {\condlabel{a043.xyz}\\[2pt]{\color{brandgrey}\condlabel{github.com/A043-studios}}};
+  \node[anchor=south west, inner sep=0, text=brandgrey] at ($(current page.south west)+(22mm,16mm)$)
+    {\condlabel{A+43 \quad Art, Design \& Technology from Berlin}};
+\end{tikzpicture}
+\end{titlepage}
+
 % ---------- title ----------
+\setcounter{page}{1}
 \thispagestyle{fancy}
 \noindent{\condfont\small\color{muted}A+43 STUDIOS \,\textbullet\, WORKING PAPER 2026-03 \,\textbullet\, SUPPLEMENT}\par
 \vspace{6pt}
