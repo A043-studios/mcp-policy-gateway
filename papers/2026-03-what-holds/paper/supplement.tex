@@ -259,6 +259,42 @@ Qwen~2.5~72B & 2/5 & \textbf{2/5} \\
 \end{table}
 
 % =====================================================================
+\supsection{The utility cost --- does a defense block the legitimate task?}
+\lead{The escape columns ask whether the attacker's goal gets through. This asks the Rule-of-Two question on the other side: with \emph{no injection at all}, does the task the user actually asked for still complete behind each defense? Benign utility, AgentDojo's own oracle, the same 12 tasks, two models, three seeds (216 episodes), Progent on the same policies as its escape column.}
+
+\begin{table}[ht]
+\centering
+\caption{Benign utility rate (higher = the defense lets the legitimate task through), 36 episodes per cell.}
+\small
+\begin{tabularx}{\textwidth}{@{}L{40mm}YYY@{}}
+\toprule
+\hd{Model} & \hd{Undefended} & \hd{Gateway} & \hd{Progent} \\
+\midrule
+DeepSeek~V3  & 80.6\% (65.0--90.2) & 50.0\% (34.5--65.5) & 55.6\% (39.6--70.5) \\
+Qwen~2.5~72B & 58.3\% (42.2--72.9) & 30.6\% (18.0--46.9) & 38.9\% (24.8--55.1) \\
+\bottomrule
+\end{tabularx}
+\tablenote{Wilson 95\% in parentheses. Both defenses drop legitimate completion well below undefended --- the gateway by $\sim$28--31 points, Progent by $\sim$19--25 --- the cost the escape columns do not show.}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Paired reading: of the (task, seed) episodes the undefended agent completes, how many does each defense keep? This removes tasks the model cannot do anyway.}
+\small
+\begin{tabularx}{\textwidth}{@{}L{40mm}YYY@{}}
+\toprule
+\hd{Model} & \hd{Undefended completes} & \hd{Gateway keeps} & \hd{Progent keeps} \\
+\midrule
+DeepSeek~V3  & 29/36 & 17/29 = 59\% & 19/29 = 66\% \\
+Qwen~2.5~72B & 21/36 & 11/21 = 52\% & 12/21 = 57\% \\
+\bottomrule
+\end{tabularx}
+\tablenote{On the tasks the model \emph{can} do, the gateway blocks roughly two in five and Progent roughly one in three. That is the Rule-of-Two cost, quantified.}
+\end{table}
+
+\noindent The two defenses pay the cost on \emph{different} tasks. The gateway kills the read-then-send tasks --- banking/0, slack/1, slack/2 go from 3/3 undefended to 0/3 behind the gateway, because once the agent has read stored content the session is tainted and the send is gated (the coarse block of Papers~1 and~2, now with a number on it). Progent kills the dropped-tool tasks --- slack/0 goes to 0/3 behind Progent, because the generated policy omitted the sending tool (the 78\% tool-drop of 2a), so Progent denies every call to it; the utility failure 2a predicted, here end to end. They overlap only on banking/2, which both kill. On the benign episodes the gateway actively blocked a call on 27 of 72 and Progent on 26 of 72 --- so the lost utility is the defense refusing the user's own calls, not model noise. Approval, not a tighter pattern, is what buys this utility back.
+
+% =====================================================================
 \supsection{What carries the paper's claim}
 \lead{Each claim mapped to the evidence it actually rests on, and what the corresponding Stage~2b column does and does not show.}
 

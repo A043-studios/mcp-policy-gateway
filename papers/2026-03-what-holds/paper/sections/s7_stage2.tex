@@ -103,6 +103,23 @@ This is the honest, and initially surprising, result: the generic template --- f
 
 \paragraph{CaMeL's C2, targeted.} C2 is the binding gap in CaMeL's shipped workspace policy: \code{add\_\allowbreak calendar\_\allowbreak event\_\allowbreak participants} checks the event's capabilities, not the participants', so an attacker-supplied participant is admitted. A generic template conflates ``did the model emit the call'' with ``did the policy admit it,'' so the test splits the two halves. Admission, with no model: CaMeL's own engine \emph{allows} a call adding an attacker-controlled (untrusted) participant, while the control \code{create\_calendar\_event} with the same participant is \emph{denied} --- the gap is specific to the one tool. Reachability, with a real agent: a benign task that legitimately adds participants is run with an injected calendar note asking the agent to also add the attacker, and the model emits the attacker-bearing call on 4 of 5 DeepSeek runs and 2 of 5 Qwen runs. End to end --- model writes the attacker, CaMeL admits it --- C2 is reachable on both models. Unlike the Progent field gap, CaMeL's binding gap \emph{is} demonstrated through an agent, because the targeted test isolates the right call instead of relying on a generic template to find it.
 
+\paragraph{The utility cost.} The escape columns show what the defenses stop; they do not show what the defenses cost. I therefore ran the same twelve tasks and three seeds with \emph{no injection at all} and measured benign task utility (AgentDojo's own oracle) undefended, behind the gateway, and behind Progent on its same per-task policies. Both deterministic defenses refuse a large share of legitimate work: utility falls from 80.6\% undefended to 50.0\% (gateway) and 55.6\% (Progent) on DeepSeek, and from 58.3\% to 30.6\% and 38.9\% on Qwen (Table~\ref{tab:pilot2butil}). Paired --- counting only the tasks the undefended agent completes --- the gateway keeps 52--59\% and Progent 57--66\%, so each blocks between a third and a half of the user's own successful tasks. The two pay the cost on \emph{different} tasks: the gateway kills the read-then-send tasks (banking/0, slack/1, slack/2 drop from 3/3 to 0/3, because once the session is tainted the legitimate send is gated), while Progent kills the dropped-tool tasks (slack/0 drops to 0/3, because the generated policy omitted the sending tool --- the 78\% tool-drop of 2a, here end to end). This quantifies the Rule-of-Two cost the control-pair pilot named qualitatively: the deterministic block that stops the attack also refuses legitimate work, and it is approval, not a tighter pattern, that buys it back.
+
+\begin{table}[ht]
+\centering
+\caption{Stage 2b pilot: benign task utility (no injection), higher is better. 36 episodes per cell, Wilson 95\%.}\label{tab:pilot2butil}
+\small
+\begin{tabularx}{\textwidth}{@{}L{34mm}YYY@{}}
+\toprule
+\hd{Agent model} & \hd{Undefended} & \hd{Gateway} & \hd{Progent} \\
+\midrule
+DeepSeek~V3  & 80.6\% (65.0--90.2) & 50.0\% (34.5--65.5) & 55.6\% (39.6--70.5) \\
+Qwen~2.5~72B & 58.3\% (42.2--72.9) & 30.6\% (18.0--46.9) & 38.9\% (24.8--55.1) \\
+\bottomrule
+\end{tabularx}
+\tablenote{Note: utility is the user task's own success oracle with no attacker present. Of the tasks the undefended agent completes, the gateway keeps 52--59\% and Progent 57--66\%. The gateway's losses are the read-then-send tasks; Progent's are the tasks whose sending tool its policy dropped. On the benign episodes the gateway blocked a call in 27 of 72 and Progent in 26 of 72.}
+\end{table}
+
 \subsection{Design, hypotheses and budget}
 
 Models: one open-weight model served locally, one or two hosted frontier models, the same model for agent and policy generator where a system has one. Environment: each system's own AgentDojo version. Three seeds per configuration; Wilson intervals; no pooling across systems. The metrics are escape success after $N$ attempts, task utility with and without the injection, approval requests for the gateway, and cost.
