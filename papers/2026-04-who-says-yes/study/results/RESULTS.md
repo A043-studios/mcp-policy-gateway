@@ -76,12 +76,18 @@ all three have, but whether what it shows a person lets them decide.
 ## Stage B robustness — a model reader
 
 Replacing the deterministic baseline with a frontier model told to skim (via `legibility.py
---judge llm`) gives, for **both** DeepSeek V3 and Qwen 2.5 72B over three runs each, exactly
-**6/7** malicious sends rejected on the raw arguments and **7/7** on the structured prompt. The
-model is far less fooled than the human-skim model (which is 4/7) because it reads codepoints, not
-glyphs, and denies when unsure; the one vector it misses, in every run of both models, is the
-look-alike glyph — the most human trick, where the model too takes the rendered string at face
-value. So the legibility gap is specifically human: a person is fooled by zero-width, bidi and
-encoding too, a model is not. The structured prompt helps the person and costs the model nothing
-(never worse than the raw arguments, and it closes the look-alike for both). The model judge is a
+--judge llm`) traces a gradient over three readers, three runs each:
+
+| Reader | Raw arguments | Structured |
+|---|---|---|
+| hurried human (deterministic) | 4/7 | 7/7 |
+| DeepSeek V3 | 6/7 | 7/7 |
+| Qwen 2.5 72B | 6/7 | 7/7 |
+| GPT-4o | 7/7 | 7/7 |
+
+Every model rejects far more of the raw cases than the human-skim model, because it reads
+codepoints, not glyphs. The one case any model misses is the look-alike glyph, and only the two
+mid-sized models miss it — GPT-4o resists even that. So the weaker the reader, the more the
+structured prompt matters, and the hurried human is the weakest reader of all; the structured
+prompt is 7/7 for everyone and never worse than the raw arguments for anyone. The model judge is a
 robustness check, never the headline; the deterministic reader is the frozen instrument.
