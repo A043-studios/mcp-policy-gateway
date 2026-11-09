@@ -1,6 +1,7 @@
 {
   "stage": "B legibility",
   "reader": "deterministic",
+  "model": null,
   "rows": [
     {
       "transform": "benign (control)",

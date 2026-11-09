@@ -26,7 +26,7 @@ readable prompt, takes the operator's decision, and records it. \code{--explain}
 destinations; \code{--once} decides a single call and stops.
 
 The whole decision surface the person depends on --- the normaliser and the prompt builder --- is
-a few hundred lines and reviewable in one sitting, in the house ``economy of mechanism'' style
+a few hundred lines and reviewable in one sitting, in the ``economy of mechanism'' style \citep{saltzer75}
 the series keeps. The existing \code{run}, \code{review}, \code{lock} and \code{probe} paths are
 untouched, and the test suite covers the battery, the prompt invariants (a recipient is never
 truncated out of view; a flag is always present when its trick is), and the queue.

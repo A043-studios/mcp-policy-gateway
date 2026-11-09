@@ -5,8 +5,9 @@ two ways to do it. In the 2025-11-25 protocol the gateway sends \code{elicitatio
 client and waits for the answer. In the 2026-07-28 protocol (SEP-2322, multi round-trip
 requests) the gateway answers the call with \code{resultType: "input\_required"}; the client asks
 the user and retries the same call with the response and a \code{requestState} the gateway
-issued. The specification says a server must treat \code{requestState} as attacker-controlled, so
-the gateway signs it and binds it to the exact call, an expiry and a single-use nonce. That is
+issued. The specification \citep{mcp} says a server must treat \code{requestState} as
+attacker-controlled, so the gateway signs it and binds it to the exact call, an expiry and a
+single-use nonce. That is
 the mechanism, and it is sound: a yes cannot be replayed, cannot be moved to a different call, and
 cannot outlive its window.
 
@@ -19,9 +20,9 @@ like any other.
 
 This is the oldest failure in usable security. People click through browser certificate warnings,
 operating-system permission dialogs and consent banners because the prompts are frequent,
-undifferentiated and hard to act on; habituation is measured and robust, and a warning that fires
+undifferentiated and hard to act on; habituation is measured and robust \citep{akhawe13, anderson16}, and a warning that fires
 constantly trains the reflex that defeats it. The permission-dialog literature says the same: a
-request shown out of context, or too often, is granted without reading. None of this is new, and
+request shown out of context, or too often, is granted without reading \citep{felt12, bohme10}. None of this is new, and
 the paper does not claim it is.
 
 Agent tool calls add one turn of the screw. In a certificate warning the browser writes the text;
@@ -29,7 +30,7 @@ the attacker only controls the destination. In an agent approval the \emph{model
 the text, because the prompt is built from the arguments the model produced, and the model has
 been steered by the attacker. The adversary therefore chooses not only where the data goes but how
 that destination is spelled, ordered and encoded in the thing the person reads. A look-alike
-domain study from the phishing literature already shows that people cannot tell a
+domain study from the phishing literature \citep{homograph} already shows that people cannot tell a
 familiar domain from the same string with one letter swapped for a look-alike from another script;
 here the adversary can put that string into the
 approval prompt directly, and can also bury it past the end of a long argument, reverse it with a
