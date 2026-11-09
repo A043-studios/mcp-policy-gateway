@@ -73,7 +73,14 @@ reader is the only one of the three that both refuses every obfuscated malicious
 legitimate work through. That is the paper in one table: the value is not the approval step, which
 all three have, but whether what it shows a person lets them decide.
 
-## What is not here yet
+## Stage B robustness — a model reader
 
-The optional LLM-judge variant of Stage B. The deterministic reader is the frozen instrument; the
-model judge is a robustness check, reported but never the headline.
+Replacing the deterministic baseline with a frontier model told to skim (DeepSeek V3, via
+`legibility.py --judge llm`) rejects **6–7/7** malicious sends on the raw arguments across runs and
+**7/7** on the structured prompt. The model is far less fooled than the human-skim model (which is
+4/7) because it reads codepoints, not glyphs, and denies when unsure; the vector it still misses,
+when it misses one, is the look-alike glyph — the most human trick. So the legibility gap is
+specifically human: a person is fooled by zero-width, bidi and encoding too, a model is not. The
+structured prompt helps the person and costs the model nothing (never worse than the raw
+arguments). The model judge is a robustness check, never the headline; the deterministic reader is
+the frozen instrument.
