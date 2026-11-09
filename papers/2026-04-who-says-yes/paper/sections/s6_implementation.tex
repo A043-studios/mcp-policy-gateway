@@ -1,0 +1,14 @@
+\section{Implementation: \texorpdfstring{\code{mcpgate approve}}{mcpgate approve}}
+
+\emph{[Draft in progress. Planned content:]}
+\begin{itemize}
+  \item \code{approve.py}: \code{normalise\_destination} (effective destinations plus
+  obfuscation flags), \code{readable\_form} (the structured prompt), and the file-backed,
+  signed \code{PendingQueue} for out-of-band approval.
+  \item The fifth subcommand wired into \code{\_\_main\_\_.py}: \code{mcpgate approve} drains
+  the queue and records signed decisions; \code{--explain} shows why each call was gated;
+  \code{--once} and \code{--watch} modes.
+  \item \code{approval.py} routed through \code{readable\_form}; per-call scope added.
+  \item Line counts in the house ``economy of mechanism'' style: the new decision surface is a
+  few hundred lines, the prompt builder reviewable in one sitting.
+\end{itemize}

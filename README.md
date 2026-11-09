@@ -20,9 +20,9 @@ This repository is the one project behind a series of six working papers on agen
 | # | Paper | Adds | Status |
 |---|---|---|---|
 | 1 | When Agents Act (2026-01) | The decision model: U, D, E and nine controls | Published; its code stays frozen in [agent-security-playbook](https://github.com/A043-studios/agent-security-playbook) |
-| 2 | Who Decides (2026-02) | `mcpgate run · review · lock` | This release, tag `paper-2026-02`; reproduction in [papers/2026-02-who-decides](papers/2026-02-who-decides/) |
+| 2 | Who Decides (2026-02) | `mcpgate run · review · lock` | Published, tag `paper-2026-02`; reproduction in [papers/2026-02-who-decides](papers/2026-02-who-decides/) |
 | 3 | What Holds (2026-03) | `mcpgate probe`: attacks your own policy | In progress, [papers/2026-03-what-holds](papers/2026-03-what-holds/) |
-| 4 | Who Says Yes | `mcpgate approve`: approvals people read | Planned |
+| 4 | Who Says Yes (2026-04) | `mcpgate approve`: approvals people read | In progress, [papers/2026-04-who-says-yes](papers/2026-04-who-says-yes/) |
 | 5 | Who Writes the Rules | `mcpgate derive · test · export` | Planned |
 | 6 | Who Answers | `mcpgate evidence` | Planned |
 

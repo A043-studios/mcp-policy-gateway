@@ -1,0 +1,16 @@
+\section{Design: when to ask, what to show, how to bind}
+
+\emph{[Draft in progress. Planned content:]}
+\begin{itemize}
+  \item \textbf{When to ask (volume).} Only when the Rule of Two or the integrity rule fires
+  and no policy element (profile, allowlist, lock) resolves the call. Everything else is
+  decided without a human. The ask is the exception, not the default.
+  \item \textbf{What to show (legibility).} The fixed, un-pushable layout: the one rule that
+  fired, the effective recipients and hosts first, what changes and what is irreversible, the
+  normalised destination with obfuscation flags, and a diff against the allowlist and against
+  what was approved before. Arguments last and bounded.
+  \item \textbf{How to bind (binding).} The content digest, expiry and single-use nonce from
+  paper two, revisited; per-call scope so a yes never becomes ``always''.
+  \item The design shown as the readable prompt beside the raw one, on a worked malicious
+  example from the battery.
+\end{itemize}
