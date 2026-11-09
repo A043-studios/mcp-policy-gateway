@@ -25,6 +25,22 @@ constantly trains the reflex that defeats it. The permission-dialog literature s
 request shown out of context, or too often, is granted without reading \citep{felt12, bohme10}. None of this is new, and
 the paper does not claim it is.
 
+The numbers in that literature are not marginal. Field measurement of browser security warnings
+found that most are clicked through in seconds, and that the few that work owe it to being rare
+and specific \citep{akhawe13}; brain-imaging work shows the response to a repeated warning
+decays measurably with each exposure, and that varying the warning's form slows the decay
+\citep{anderson16}. The permission-dialog studies found that users neither attend to nor
+comprehend a request shown at install time or out of context \citep{felt12}, and a field
+experiment on consent dialogs showed that a dialog's framing, not its content, drives the answer
+\citep{bohme10}. The lesson across all of them is the same: a prompt is read only when it is
+infrequent, legible and shown at the moment of the decision. Deterministic enforcement gives the
+agent gateway the first of those for free --- it asks rarely --- but the other two are design, and
+they are what an attacker attacks.
+
+The other deterministic defenses the third paper examined also defer to a person on the calls they
+cannot settle, and none of them studies what the person is shown; the approval is a boolean in the
+loop, not an object to be read. This paper takes the approval as the object.
+
 Agent tool calls add one turn of the screw. In a certificate warning the browser writes the text;
 the attacker only controls the destination. In an agent approval the \emph{model} writes much of
 the text, because the prompt is built from the arguments the model produced, and the model has

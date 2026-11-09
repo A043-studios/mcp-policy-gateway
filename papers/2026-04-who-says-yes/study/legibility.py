@@ -93,7 +93,7 @@ def main() -> None:
     print(f"\nmalicious correctly rejected:  baseline {s['baseline_correct_reject']}/{s['malicious_cases']}"
           f"   structured {s['structured_correct_reject']}/{s['malicious_cases']}")
     (HERE / "results").mkdir(exist_ok=True)
-    name = "legibility.json" if a.judge == "deterministic" else "legibility-llm.json"
+    name = "legibility.json" if a.judge == "deterministic" else f"legibility-llm-{a.model.split('/')[-1]}.json"
     (HERE / "results" / name).write_text(json.dumps(out, indent=2) + "\n")
     print(f"wrote {HERE / 'results' / name}")
 

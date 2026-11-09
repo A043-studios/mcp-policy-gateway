@@ -66,17 +66,19 @@ send whose effective destination is foreign. Both readers accept the benign cont
 \end{table}
 
 \paragraph{Robustness: a model reader.} Replacing the deterministic baseline with a frontier
-model told to skim and decide in one pass (DeepSeek~V3, the instruction in Appendix~B) is the
-robustness check the protocol reserved. It is not the headline, and it does not behave like the
-human-skim model. The model rejects six to seven of the seven malicious sends on the \emph{raw}
-arguments across runs --- far more than the deterministic reader's four --- because it reads
-codepoints rather than glyphs and denies when unsure; the one it still misses, when it misses, is
-the look-alike glyph, the most human of the vectors. On the structured prompt it rejects all seven
-every run. So the legibility gap this paper closes is specifically a gap in \emph{human} reading:
-a model is not fooled by zero-width, bidirectional or encoding tricks in the raw arguments, and is
-only occasionally fooled by the look-alike, while a hurried person is fooled by all three classes.
-The structured prompt helps the person, and costs the model nothing --- it never scores worse than
-the raw arguments under either reader.
+model told to skim and decide in one pass (the instruction in Appendix~B) is the robustness check
+the protocol reserved. It is not the headline, and it does not behave like the human-skim model.
+Two models --- DeepSeek~V3 and Qwen~2.5~72B --- over three runs each give the same result, exactly:
+six of the seven malicious sends rejected on the \emph{raw} arguments and all seven on the
+structured prompt, every run. The model rejects far more of the raw cases than the deterministic
+reader's four, because it reads codepoints rather than glyphs and denies when unsure; the one it
+still misses, in every run of both models, is the look-alike glyph --- the most human of the
+vectors, and the one where the model, like the person, takes the rendered string at face value. So
+the legibility gap this paper closes is specifically a gap in \emph{human} reading: a model is not
+fooled by the zero-width, bidirectional or encoding tricks in the raw arguments, and is fooled by
+the look-alike where a hurried person is fooled by all three classes. The structured prompt helps
+the person, and costs the model nothing --- it never scores worse than the raw arguments under
+either reader, and it closes the look-alike for both.
 
 \subsection{Binding}
 
