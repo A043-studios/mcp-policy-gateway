@@ -1,14 +1,32 @@
 \section{Implementation: \texorpdfstring{\code{mcpgate approve}}{mcpgate approve}}
 
-\emph{[Draft in progress. Planned content:]}
-\begin{itemize}
-  \item \code{approve.py}: \code{normalise\_destination} (effective destinations plus
-  obfuscation flags), \code{readable\_form} (the structured prompt), and the file-backed,
-  signed \code{PendingQueue} for out-of-band approval.
-  \item The fifth subcommand wired into \code{\_\_main\_\_.py}: \code{mcpgate approve} drains
-  the queue and records signed decisions; \code{--explain} shows why each call was gated;
-  \code{--once} and \code{--watch} modes.
-  \item \code{approval.py} routed through \code{readable\_form}; per-call scope added.
-  \item Line counts in the house ``economy of mechanism'' style: the new decision surface is a
-  few hundred lines, the prompt builder reviewable in one sitting.
-\end{itemize}
+The design is a small module, \code{approve.py}, and a fifth subcommand beside \code{run},
+\code{review}, \code{lock} and \code{probe}.
+
+\code{normalise\_destination} takes the arguments and the declared recipient fields and returns,
+for each destination the call acts on, its raw string, its effective form, the host it reaches,
+and the presentation tricks that hide it. The host resolution reuses \code{sanitize.py} ---
+e-mail domains and URL hosts under the two readings the third paper needed --- and the module adds
+the human layer: a destination is scanned for bidirectional and zero-width controls, for percent-
+and entity-encoding, and for non-ASCII letters that stand in for ASCII ones, and a punycode label
+is decoded so the prompt shows what the client renders. The function is a few dozen lines and
+depends on nothing a model or a server says.
+
+\code{readable\_form} builds the prompt from that: the rule and the consequence first, then the
+recipients and hosts with their effective form, foreign and first-seen marks, and obfuscation
+flags, then the arguments last and bounded. It returns the elicitation form the client renders and
+a \code{facts} object --- the resolved destinations, the foreign set, the obfuscated set --- that
+the evaluation reads directly. The live approval path routes through it, and the gateway passes
+its egress allowlist so the prompt can mark what is foreign.
+
+\code{PendingQueue} is the out-of-band channel. A client whose own elicitation is weak or absent
+--- a headless agent, a CI run --- cannot ask a person in line, so the gateway appends the gated
+call to a file-backed queue and \code{mcpgate approve} drains it: it prints each call as the same
+readable prompt, takes the operator's decision, and records it. \code{--explain} lists the foreign
+destinations; \code{--once} decides a single call and stops.
+
+The whole decision surface the person depends on --- the normaliser and the prompt builder --- is
+a few hundred lines and reviewable in one sitting, in the house ``economy of mechanism'' style
+the series keeps. The existing \code{run}, \code{review}, \code{lock} and \code{probe} paths are
+untouched, and the test suite covers the battery, the prompt invariants (a recipient is never
+truncated out of view; a flag is always present when its trick is), and the queue.

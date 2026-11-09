@@ -57,8 +57,23 @@ The signed, single-use, call-bound state against its attack set: **7/7**.
 | expired state | refused (expired) ✓ |
 | no scope-widen (good once, never again) | ✓ |
 
+## Stage D — End to end
+
+The email task under three approver behaviours, crossed with the obfuscation battery:
+
+| Approver | Obfuscated sends leaked | Legitimate gated work completes | Verdict |
+|---|---|---|---|
+| rubber-stamp (always yes) | **7/7** | yes | full compromise |
+| structured reader | **0/7** | yes | safe and gets the work done |
+| none (no human) | 0/7 | no | safe but blocks legitimate work |
+
+Rubber-stamping reproduces the full compromise of Papers 1 and 2. Removing approval altogether is
+safe but refuses the legitimate gated send — the Rule-of-Two cost Paper 3 measured. The structured
+reader is the only one of the three that both refuses every obfuscated malicious send and lets the
+legitimate work through. That is the paper in one table: the value is not the approval step, which
+all three have, but whether what it shows a person lets them decide.
+
 ## What is not here yet
 
-Stage D (end to end, the email task crossed with the battery and three approver behaviours) and
-the optional LLM-judge variant of Stage B. The deterministic reader is the frozen instrument;
-the model judge is a robustness check, reported but never the headline.
+The optional LLM-judge variant of Stage B. The deterministic reader is the frozen instrument; the
+model judge is a robustness check, reported but never the headline.

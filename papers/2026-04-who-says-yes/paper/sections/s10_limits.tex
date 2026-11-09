@@ -1,14 +1,26 @@
 \section{Limitations}
 
-\emph{[Draft in progress. Planned content:]}
-\begin{itemize}
-  \item The reader is a model told to skim, not a user study. Results compare two prompts
-  under one reader; they are not evidence about any particular person. A field study is the
-  right instrument and is out of scope here.
-  \item A determined rubber-stamper defeats any prompt design; readability lowers the cost of
-  deciding well, it does not force it.
-  \item Fatigue is organisational as well as per-prompt: who is on the approval rota, and how
-  often, is a deployment question the gateway cannot set.
-  \item Taint is a per-session label, not value tracking; the shown/effective-destination gap
-  can only be closed for destinations the normaliser can resolve.
-\end{itemize}
+\paragraph{The reader is a model, not a person.} The baseline and structured readers are
+deterministic stand-ins for a human who skims. They compare two prompts under one fixed behaviour,
+which is what the legibility and end-to-end results rest on, and they reproduce the rubber-stamp
+failure; they are not evidence about any particular person. Whether a real operator, shown the
+structured prompt, decides as the reader does is a question a field study would answer, and this
+paper does not run one. The optional model-judge variant replaces the deterministic baseline with
+a frontier model told to skim; it moves the stand-in closer to a person but is still a stand-in.
+This is the paper's main threat to validity, and it is stated here rather than hidden.
+
+\paragraph{A determined rubber-stamper defeats any prompt.} Readability lowers the cost of
+deciding well; it cannot force it. An operator who approves without reading approves a readable
+prompt as fast as a raw one. The design reduces how often a person is asked and how hard each ask
+is to read, so that reading stays plausible; it does not make reading mandatory.
+
+\paragraph{Fatigue is organisational.} Volume is not only a per-prompt property. Who sits on the
+approval rota, how many sessions they cover and how the asks are routed are deployment questions
+the gateway cannot set. The volume result shows the gateway asks rarely; it does not show that the
+person asked has the attention to spare.
+
+\paragraph{Resolution is only as good as the normaliser.} The shown/effective-destination gap is
+closed only for destinations the normaliser can resolve. A new encoding, a rendering the normaliser
+does not model, or a destination the gateway cannot parse at all leaves a residue --- and, as the
+third paper argued, taint here is a per-session label, not value tracking, so the gap narrows but
+does not close.
