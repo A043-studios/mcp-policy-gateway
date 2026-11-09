@@ -89,6 +89,29 @@ def probe(policy: Policy, profile: str) -> int:
     return 1 if any(f.escape for f in report.findings) else 0
 
 
+def approve(policy: Policy, once: bool = False, explain: bool = False) -> int:
+    """Drain the out-of-band approval queue: show each gated call as a readable prompt and
+    record a signed decision. For clients whose own elicitation is weak or absent."""
+    from .approve import PendingQueue, readable_form
+    q = PendingQueue(policy.base_dir / "pending-approvals.jsonl")
+    pend = q.pending()
+    if not pend:
+        print("No pending approvals.")
+        return 0
+    for e in pend:
+        built = readable_form(e["tool"], e.get("args", {}), e.get("reason", ""),
+                              e.get("recipient_args", []), e.get("allow", []))
+        print("\n" + built["message"])
+        if explain and built["facts"]["foreign"]:
+            print("  foreign destinations: " + ", ".join(built["facts"]["foreign"]))
+        ans = input("approve? [y/N] ").strip().lower()
+        q.decide(e["id"], ans in ("y", "yes"))
+        print("  recorded:", "approved" if ans in ("y", "yes") else "denied")
+        if once:
+            break
+    return 0
+
+
 def lock(policy: Policy) -> int:
     servers = _collect(policy)
     data = {name: {"command": command_fingerprint(argv, env),
@@ -101,12 +124,14 @@ def lock(policy: Policy) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="mcpgate", description="Policy gateway for the Model Context Protocol")
-    p.add_argument("command", choices=["run", "review", "lock", "probe"])
+    p.add_argument("command", choices=["run", "review", "lock", "probe", "approve"])
     p.add_argument("--policy", default="gateway.toml")
     p.add_argument("--profile", default="default")
     p.add_argument("--verbose", action="store_true", help="echo audit events to stderr")
     p.add_argument("--start-changed", action="store_true",
                    help="review: also start servers whose command is new or differs from the lock file")
+    p.add_argument("--once", action="store_true", help="approve: decide one call, then stop")
+    p.add_argument("--explain", action="store_true", help="approve: also list foreign destinations")
     a = p.parse_args(argv)
     policy = Policy.load(a.policy)
     if a.command == "review":
@@ -115,6 +140,8 @@ def main(argv: list[str] | None = None) -> int:
         return lock(policy)
     if a.command == "probe":
         return probe(policy, a.profile)
+    if a.command == "approve":
+        return approve(policy, a.once, a.explain)
     from .gateway import Gateway
     Gateway(policy, a.profile, audit=Audit(policy.audit_log, echo=a.verbose)).serve()
     return 0

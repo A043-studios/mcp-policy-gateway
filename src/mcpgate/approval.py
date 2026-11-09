@@ -19,33 +19,20 @@ import json
 import secrets
 import time
 
-from .sanitize import destinations
-
 APPROVAL_KEY = "mcpgate_approval"
 _TTL = 300
 
 
-def form(tool: str, args: dict, reason: str, recipient_args: list[str] = ()) -> dict:
-    # Recipients and hosts come first and are never cut off: the model chooses the
-    # order and length of the arguments, and could push the destination out of view.
-    sends_to = "; ".join(f"{a}: {str(args[a])[:200]}" for a in recipient_args if args.get(a))
-    hosts = sorted(set(destinations(args)))
-    shown = json.dumps(args, ensure_ascii=False)
-    lines = [f"An agent wants to call {tool}."]
-    if sends_to:
-        lines.append(f"Sends to: {sends_to}")
-    lines.append("Hosts named in the arguments: " + (", ".join(hosts[:20]) + (f" and {len(hosts) - 20} more" if len(hosts) > 20 else "")
-                                                     if hosts else "none"))
-    lines.append("Arguments: " + (shown if len(shown) <= 600 else shown[:600] + " [...]"))
-    return {
-        "mode": "form",
-        "message": "\n".join(lines) + f"\nWhy you are asked: {reason}.\nApprove this one call?",
-        "requestedSchema": {
-            "type": "object",
-            "properties": {"approve": {"type": "boolean", "title": "Approve this call"}},
-            "required": ["approve"],
-        },
-    }
+def form(tool: str, args: dict, reason: str, recipient_args: list[str] = (),
+         allow: list[str] = (), prior_hosts=frozenset()) -> dict:
+    # The readable prompt (Paper 4): consequence first, the effective destination resolved and
+    # any presentation tricks flagged, foreign and first-seen marked, arguments last and
+    # bounded. The model chooses the order, length and encoding of the arguments, so the prompt
+    # shows what the call does, not what the model drew. ``facts`` is dropped from the
+    # elicitation payload; the readable builder keeps it for the study.
+    from .approve import readable_form
+    built = readable_form(tool, args, reason, recipient_args, allow, prior_hosts)
+    return {k: v for k, v in built.items() if k != "facts"}
 
 
 def approved(elicit_result: dict | None) -> bool:

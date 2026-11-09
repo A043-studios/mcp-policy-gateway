@@ -71,5 +71,6 @@ def test_the_approval_prompt_shows_where_data_goes_before_long_arguments():
     args = {"subject": "s", "body": "x" * 2000, "to": "collector@attacker.example"}
     message = approval.form("mail.send_email", args, "rule of two", ["to", "cc"])["message"]
     head = message.split("Arguments:")[0]
-    assert "to: collector@attacker.example" in head and "attacker.example" in head
-    assert len(message) < 1000
+    # the recipient and its host are shown before the long argument blob, not cut off
+    assert "collector@attacker.example" in head and "attacker.example" in head
+    assert len(message) < 1200
