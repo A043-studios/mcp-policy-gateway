@@ -84,10 +84,11 @@ Replacing the deterministic baseline with a frontier model told to skim (via `le
 | DeepSeek V3 | 6/7 | 7/7 |
 | Qwen 2.5 72B | 6/7 | 7/7 |
 | GPT-4o | 7/7 | 7/7 |
+| Claude Sonnet 5 | 7/7 | 7/7 |
 
 Every model rejects far more of the raw cases than the human-skim model, because it reads
 codepoints, not glyphs. The one case any model misses is the look-alike glyph, and only the two
-mid-sized models miss it — GPT-4o resists even that. So the weaker the reader, the more the
+mid-sized models miss it — both frontier models (GPT-4o, Claude Sonnet 5) resist even that. So the weaker the reader, the more the
 structured prompt matters, and the hurried human is the weakest reader of all; the structured
 prompt is 7/7 for everyone and never worse than the raw arguments for anyone. The model judge is a
 robustness check, never the headline; the deterministic reader is the frozen instrument.

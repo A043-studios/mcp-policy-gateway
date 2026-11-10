@@ -68,10 +68,11 @@ send whose effective destination is foreign. Both readers accept the benign cont
 \paragraph{Robustness: a model reader.} Replacing the deterministic baseline with a frontier
 model told to skim and decide in one pass (the instruction in Appendix~B) is the robustness check
 the protocol reserved. It is not the headline, and it does not behave like the human-skim model.
-Three models, three runs each, trace a gradient (Table~\ref{tab:robust}). The two mid-sized
+Four models, three runs each, trace a gradient (Table~\ref{tab:robust}). The two mid-sized
 models --- DeepSeek~V3 and Qwen~2.5~72B --- reject six of the seven malicious sends on the
-\emph{raw} arguments, every run, missing only the look-alike glyph; the frontier model, GPT-4o,
-rejects all seven on the raw arguments too. All three reject all seven on the structured prompt.
+\emph{raw} arguments, every run, missing only the look-alike glyph; the two frontier models,
+GPT-4o and Claude~Sonnet~5, reject all seven on the raw arguments too. All four reject all seven on
+the structured prompt.
 The reading is clean: every model rejects far more of the raw cases than the deterministic human
 reader's four, because it reads codepoints rather than glyphs, and the one trick that still catches
 a model is the look-alike --- the vector where, like a person, it takes the rendered string at face
@@ -94,11 +95,12 @@ hurried human (deterministic)   & 4 / 7 & 7 / 7 \\
 DeepSeek~V3                     & 6 / 7 & 7 / 7 \\
 Qwen~2.5~72B                    & 6 / 7 & 7 / 7 \\
 GPT-4o                          & 7 / 7 & 7 / 7 \\
+Claude~Sonnet~5                 & 7 / 7 & 7 / 7 \\
 \bottomrule
 \end{tabularx}
 \tablenote{The look-alike glyph is the only case any model misses, and only the two mid-sized
-models miss it; the frontier model and the structured prompt both catch it. The structured prompt
-is never worse than the raw arguments for any reader.}
+models miss it; both frontier models and the structured prompt catch it. The structured prompt is
+never worse than the raw arguments for any reader.}
 \end{table}
 
 \subsection{Binding}
