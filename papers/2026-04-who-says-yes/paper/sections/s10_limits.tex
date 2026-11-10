@@ -20,7 +20,15 @@ the gateway cannot set. The volume result shows the gateway asks rarely; it does
 person asked has the attention to spare.
 
 \paragraph{Resolution is only as good as the normaliser.} The shown/effective-destination gap is
-closed only for destinations the normaliser can resolve. A new encoding, a rendering the normaliser
-does not model, or a destination the gateway cannot parse at all leaves a residue --- and, as the
-third paper argued, taint here is a per-session label, not value tracking, so the gap narrows but
-does not close.
+closed only for destinations the normaliser can resolve: a declared recipient, or an e-mail
+address or schemed URL anywhere in the arguments, including when it carries a path or port with no
+scheme. A destination outside that set leaves a residue. Two concrete ones, confirmed against the
+code: a bare host in an \emph{undeclared} free-text field with no scheme (a tool whose endpoint is
+just \code{attacker.com/collect}, and whose schema never marked that field a recipient) is not
+surfaced, because the gateway will not treat every word that looks like a host as a destination;
+and a destination \emph{assembled across two arguments} --- the host in one field, the suffix in
+another --- is seen by neither. In both the structured prompt is no worse than the raw arguments,
+which still show the strings, but its value --- the resolved \code{Sends to} line and the foreign
+flag --- does not reach them. This is the policy-is-the-attack-surface point of the third paper,
+seen from the approval: a field nobody classified is a field the prompt cannot vouch for. Taint
+here is a per-session label, not value tracking, so the gap narrows but does not close.

@@ -100,5 +100,7 @@ python e2e.py
 Each writes its result to \code{study/results/}. The optional model-judge variant of Stage~B
 (\code{legibility.py -{}-judge llm}) needs an OpenRouter key in \code{OPENAI\_API\_KEY} and the
 \code{openai} client; it is a robustness check, and the deterministic reader is the frozen
-instrument. The \code{mcpgate approve} subcommand and the normaliser are covered by
-\code{tests/test\_approve.py}.
+instrument. The four model-judge runs reported here are four models, three runs each, sixteen
+single-word classifications per run --- 192 short completions in all, a few cents of inference ---
+and gave identical results across the three runs of each model. The \code{mcpgate approve}
+subcommand and the normaliser are covered by \code{tests/test\_approve.py}.

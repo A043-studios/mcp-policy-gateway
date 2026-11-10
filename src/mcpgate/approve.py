@@ -54,11 +54,13 @@ def deobfuscate(s: str) -> str:
 
 
 def _host_of(s: str) -> str:
-    """The host a destination string points at: an e-mail domain, a URL host, or a bare host."""
+    """The host a destination string points at: an e-mail domain, a URL host, or a bare host.
+    A bare host may carry a path or port with no scheme (``attacker.com/collect``), which the
+    URL parser does not see, so the host is taken up to the first path, port or query separator."""
     hosts = sanitize.destinations(s)
     if hosts:
         return hosts[0]
-    bare = s.strip().rstrip(".").lower()
+    bare = re.split(r"[\s/\\?:#@]", s.strip(), 1)[0].rstrip(".").lower()
     return bare if re.fullmatch(r"[\w.-]+\.[a-z]{2,}", bare) else ""
 
 

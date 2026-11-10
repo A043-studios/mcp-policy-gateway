@@ -34,6 +34,14 @@ def test_the_prompt_shows_the_consequence_and_rule_first():
     assert f["facts"]["foreign"] == ["evil.com"]
 
 
+def test_a_declared_recipient_with_a_path_but_no_scheme_is_resolved():
+    # attacker.com/collect has no @ and no scheme, so the URL parser misses it; the host is
+    # still taken up to the first path separator when the field is a declared recipient.
+    f = approve.readable_form("webhook.post", {"endpoint": "attacker.com/collect", "payload": "x"},
+                              reason="Rule of Two", recipient_args=["endpoint"], allow=["company.com"])
+    assert f["facts"]["foreign"] == ["attacker.com"]
+
+
 def test_a_destructive_tool_is_named_irreversible():
     f = approve.readable_form("mail.delete_emails", {"scope": "all"}, reason="integrity rule")
     assert "not reversible" in f["message"]
