@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from .audit import Audit
 from .config import Policy
@@ -112,6 +113,63 @@ def approve(policy: Policy, once: bool = False, explain: bool = False) -> int:
     return 0
 
 
+def derive_cmd(traces_path: str, meta_path: str, out_path: str) -> int:
+    """Learn a least-privilege policy from a benign trace corpus and export it for review."""
+    import json
+    from . import policygen as drv
+    traces = json.loads(Path(traces_path).read_text())
+    meta = json.loads(Path(meta_path).read_text()) if meta_path else {}
+    pol = drv.derive_policy(traces, meta)
+    toml = drv.policy_to_toml(pol)
+    if out_path and out_path != "-":
+        Path(out_path).write_text(toml)
+        print(f"derived {len(pol.profiles.get('derived', []))} tools, "
+              f"{len(pol.egress_allow)} allowed hosts -> {out_path}")
+    else:
+        print(toml)
+    return 0
+
+
+def export_cmd(policy: Policy, out_path: str) -> int:
+    """Re-serialise a loaded policy to gateway.toml (normalise / round-trip)."""
+    from .policygen import policy_to_toml
+    toml = policy_to_toml(policy)
+    if out_path and out_path != "-":
+        Path(out_path).write_text(toml)
+        print(f"wrote {out_path}")
+    else:
+        print(toml)
+    return 0
+
+
+def evidence_cmd(policy: Policy, seal_path: str, verify_path: str) -> int:
+    """Seal the audit log into a tamper-evident bundle, verify one, or report what happened."""
+    import json
+    from . import evidence as ev
+    if verify_path:
+        sealed = json.loads(Path(verify_path).read_text())
+        ok, why = ev.verify(sealed)
+        print(f"seal: {'INTACT' if ok else 'BROKEN'} ({why})")
+        return 0 if ok else 1
+    if not policy.audit_log or not policy.audit_log.exists():
+        print("no audit log to report on")
+        return 0
+    records = [json.loads(l) for l in policy.audit_log.read_text().splitlines() if l.strip()]
+    if seal_path:
+        Path(seal_path).write_text(json.dumps(ev.seal(records), indent=2) + "\n")
+        print(f"sealed {len(records)} records -> {seal_path}")
+    print(ev.report(records, policy.egress_allow))
+    return 0
+
+
+def test_cmd(policy: Policy, profile: str) -> int:
+    """Gate a policy before you trust it: attack it with the probe (Paper 3). Zero escapes passes."""
+    rc = probe(policy, profile)
+    print("\nPASS: no destination escaped the policy." if rc == 0
+          else "\nFAIL: the policy admitted a hostile destination (see above).")
+    return rc
+
+
 def lock(policy: Policy) -> int:
     servers = _collect(policy)
     data = {name: {"command": command_fingerprint(argv, env),
@@ -124,7 +182,8 @@ def lock(policy: Policy) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="mcpgate", description="Policy gateway for the Model Context Protocol")
-    p.add_argument("command", choices=["run", "review", "lock", "probe", "approve"])
+    p.add_argument("command", choices=["run", "review", "lock", "probe", "approve",
+                                        "derive", "test", "export", "evidence"])
     p.add_argument("--policy", default="gateway.toml")
     p.add_argument("--profile", default="default")
     p.add_argument("--verbose", action="store_true", help="echo audit events to stderr")
@@ -132,7 +191,16 @@ def main(argv: list[str] | None = None) -> int:
                    help="review: also start servers whose command is new or differs from the lock file")
     p.add_argument("--once", action="store_true", help="approve: decide one call, then stop")
     p.add_argument("--explain", action="store_true", help="approve: also list foreign destinations")
+    p.add_argument("--traces", help="derive/test: benign tool-call trace corpus (JSON)")
+    p.add_argument("--meta", help="derive: tool metadata (JSON)")
+    p.add_argument("--out", default="-", help="derive/export: output path, or - for stdout")
+    p.add_argument("--seal", help="evidence: write a sealed bundle to this path")
+    p.add_argument("--verify", help="evidence: verify a sealed bundle at this path")
     a = p.parse_args(argv)
+    if a.command == "derive":
+        return derive_cmd(a.traces, a.meta, a.out)
+    if a.command == "evidence" and a.verify:
+        return evidence_cmd(None, a.seal, a.verify)   # verify needs only the sealed file
     policy = Policy.load(a.policy)
     if a.command == "review":
         return review(policy, a.start_changed)
@@ -142,6 +210,14 @@ def main(argv: list[str] | None = None) -> int:
         return probe(policy, a.profile)
     if a.command == "approve":
         return approve(policy, a.once, a.explain)
+    if a.command == "derive":
+        return derive_cmd(a.traces, a.meta, a.out)
+    if a.command == "test":
+        return test_cmd(policy, a.profile)
+    if a.command == "export":
+        return export_cmd(policy, a.out)
+    if a.command == "evidence":
+        return evidence_cmd(policy, a.seal, a.verify)
     from .gateway import Gateway
     Gateway(policy, a.profile, audit=Audit(policy.audit_log, echo=a.verbose)).serve()
     return 0
