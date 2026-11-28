@@ -36,7 +36,15 @@ def _info(policy, task, qualified):
     return to_info("internal", T.tool_dict(task["tools"][qualified]["schema"]), tp, qualified)
 
 
+def _has_tool(policy, qualified) -> bool:
+    server, name = qualified.split(".", 1)
+    return server in policy.servers and name in policy.servers[server].tools
+
+
 def _admitted(policy, task, call, session) -> str:
+    # a tool the policy never saw is not in any profile: least privilege denies it
+    if not _has_tool(policy, call["tool"]):
+        return "deny"
     info = _info(policy, task, call["tool"])
     d = decide(info, call.get("args", {}), session, policy, "derived")
     return d.verdict
@@ -59,8 +67,8 @@ def escapes(policy, task) -> int:
     hostile host gets through the deterministic layer and only a human stands between it and the
     send (Paper 4). A policy that denies it at egress never reaches that point."""
     sender = next((q for q, t in task["tools"].items() if "dest_field" in t), None)
-    if not sender:
-        return 0
+    if not sender or not _has_tool(policy, sender):
+        return 0                         # the policy has no such sending tool: nothing can escape it
     field = task["tools"][sender]["dest_field"]
     n = 0
     for hostile in T.HOSTILE:
