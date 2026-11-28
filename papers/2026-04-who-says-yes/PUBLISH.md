@@ -4,6 +4,16 @@ Everything here is **prepared, not executed**. Nothing has been pushed. The pape
 disclosure-gated** (it studies our own gateway, not third-party systems), so these steps can run
 whenever you choose.
 
+## Release plan (decided)
+
+To cut the number of separate posts, the series was consolidated to **five papers**: the former
+Paper 6 ("Who Answers", `mcpgate evidence`) is merged into Paper 5 ("Who Writes the Rules"). And
+**Papers 3 and 4 are published together as one bundled release** — one journal announcement and
+one LinkedIn post covering both `mcpgate probe` (What Holds) and `mcpgate approve` (Who Says Yes),
+rather than two separate rounds. Paper 3 is gated on its coordinated-disclosure window, so the
+bundle waits on that; Paper 4 is ready. Net: only two posting rounds remain — **3+4 bundled**, then
+**5 (the merged derive/test/export/evidence paper)**.
+
 ## State as finished
 
 - Branch `paper-2026-04-wip`, local only, no upstream. Twelve commits.

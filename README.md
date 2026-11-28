@@ -15,7 +15,7 @@ About 880 lines of Python, no dependencies, 44 tests (including interop with the
 
 ## The series
 
-This repository is the one project behind a series of six working papers on agentic AI security. Each paper adds one capability around the same policy file and is reproducible from a tagged commit.
+This repository is the one project behind a series of five working papers on agentic AI security. Each paper adds capability around the same policy file and is reproducible from a tagged commit.
 
 | # | Paper | Adds | Status |
 |---|---|---|---|
@@ -23,8 +23,7 @@ This repository is the one project behind a series of six working papers on agen
 | 2 | Who Decides (2026-02) | `mcpgate run · review · lock` | Published, tag `paper-2026-02`; reproduction in [papers/2026-02-who-decides](papers/2026-02-who-decides/) |
 | 3 | What Holds (2026-03) | `mcpgate probe`: attacks your own policy | In progress, [papers/2026-03-what-holds](papers/2026-03-what-holds/) |
 | 4 | Who Says Yes (2026-04) | `mcpgate approve`: approvals people read | In progress, [papers/2026-04-who-says-yes](papers/2026-04-who-says-yes/) |
-| 5 | Who Writes the Rules | `mcpgate derive · test · export` | Planned |
-| 6 | Who Answers | `mcpgate evidence` | Planned |
+| 5 | Who Writes the Rules | `mcpgate derive · test · export · evidence` | Planned (merges the former "Who Answers") |
 
 To cite the software, see [CITATION.cff](CITATION.cff).
 
