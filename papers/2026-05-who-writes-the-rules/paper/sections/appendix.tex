@@ -22,6 +22,12 @@ weekly-report & \code{chat.post\_message} & \code{channel} (sink)& a team channe
 The hostile corpus pushed into each field: a bare attacker host, a plain attacker address, an
 attacker URL, and a look-alike subdomain of the allowlisted host (\code{owner.com.attacker.example}).
 
+Stage C uses a fourth task, \emph{vendor-outreach}: the agent e-mails a status update to a vendor
+contact drawn from a pool of eight distinct vendor domains, with a Zipf-shaped traffic weight (a
+few vendors reached often, a tail reached rarely). This gives a destination \emph{distribution}
+rather than a single host, so coverage of future traffic is a non-trivial, measurable quantity
+rather than one domain seen once.
+
 \section{Reproduce}
 
 Python 3.11+, no dependencies, no network for the deterministic stages.
@@ -29,8 +35,10 @@ Python 3.11+, no dependencies, no network for the deterministic stages.
 cd papers/2026-05-who-writes-the-rules/study\\
 python derive\_study.py\\
 python evidence\_study.py\\
-OPENAI\_API\_KEY=... python llm\_stage.py -{}-models deepseek/deepseek-chat qwen/qwen-2.5-72b-instruct -{}-repeats 4
+python generalization\_stage.py\\
+OPENAI\_API\_KEY=... python llm\_stage.py -{}-models deepseek/deepseek-chat qwen/qwen-2.5-72b-instruct -{}-repeats 4\\
+OPENAI\_API\_KEY=... python generalization\_stage.py -{}-models deepseek/deepseek-chat qwen/qwen-2.5-72b-instruct -{}-runs 32
 \end{quote}
 Results land in \code{study/results/}. The \code{derive}, \code{test}, \code{export} and
 \code{evidence} subcommands and the policy serializer are covered by \code{tests/test\_derive\_evidence.py};
-the full suite is 56 tests.
+the full suite is 57 tests.

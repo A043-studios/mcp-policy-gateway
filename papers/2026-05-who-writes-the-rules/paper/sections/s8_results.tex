@@ -67,6 +67,91 @@ across the set --- too tight on the host tasks (1/2 utility), too loose elsewher
 two failure modes Proposition~1 predicts.}
 \end{table}
 
+\subsection{Generalisation}
+
+The sharper question is not whether the derived policy fits its corpus but whether it covers
+\emph{future} traffic. A real agent's legitimate destinations are a distribution over several hosts,
+not one; in the \emph{vendor-outreach} task the agent e-mails a pool of eight vendor domains with a
+Zipf-shaped weight. We derive a policy from $N$ observed runs and apply it to runs it never saw
+(Table~\ref{tab:general}). Held-out utility --- the share of future legitimate traffic whose domain
+the corpus already covered --- climbs from $0.22$ at one run to $0.97$ at thirty-two, exactly
+tracking the observed mass of the distribution, while escapes stay at zero throughout: a domain the
+benign corpus never showed is never on the allowlist, and the attacker's domain is one of those.
+
+\begin{table}[ht]
+\centering
+\caption{Stage C, deterministic. A policy derived from $N$ runs, measured on held-out runs from the
+same traffic distribution (mean over 25 seeds).}
+\label{tab:general}
+\small
+\begin{tabularx}{\textwidth}{@{}L{34mm}YYY@{}}
+\toprule
+\hd{Observed runs $N$} & \hd{Held-out utility} & \hd{Escapes} & \hd{Domains seen (of 8)} \\
+\midrule
+1  & 0.22 & \textbf{0} & 1.0 \\
+2  & 0.33 & \textbf{0} & 1.7 \\
+4  & 0.48 & \textbf{0} & 2.6 \\
+8  & 0.75 & \textbf{0} & 4.6 \\
+16 & 0.86 & \textbf{0} & 5.9 \\
+32 & \textbf{0.97} & \textbf{0} & 7.4 \\
+\bottomrule
+\end{tabularx}
+\tablenote{Held-out utility is the derived allowlist's coverage of future legitimate traffic; it
+rises with $N$ toward full coverage and equals the observed mass of the distribution. Escapes are
+zero at every $N$. For contrast, the Proposition~1 guesses are flat: an empty allowlist admits none
+of the traffic (utility 0), and one that over-lists to stay usable but wrongly trusts a single
+attacker-controlled domain reaches full utility at the cost of two escapes.}
+\end{table}
+
+This is the generalisation claim made exact: the derived allowlist does not guess beyond the corpus
+and never admits beyond it, so its utility is a measured quantity you raise by observing more --- not
+a guess traded against safety. The guessed baselines cannot move along this curve at all: one is
+safe and useless, the other usable and leaking, at every $N$.
+
+The same measurement on real agent traces separates two things the deterministic spine held fixed
+(Table~\ref{tab:generalllm}). \emph{Destination coverage} --- does the derived allowlist cover a
+held-out run's actual send destination --- rises with $N$ just as the clean curve predicts, to
+$0.81$ at sixteen runs on both agent models: the generalisation holds on destinations a real agent
+produced, not only on canonical ones. \emph{End-to-end utility} --- does the derived policy admit the
+held-out run's whole trace --- instead collapses, because real agents write destination-shaped
+strings into prose fields (7 of 32 DeepSeek traces, 19 of 32 Qwen), and the deriver, by
+construction, treats any field that ever carried a destination as a recipient field to check: a mail
+body is a real channel out. A free-text body is not a parseable recipient, so the call is refused ---
+and refused, never leaked: escapes stay at zero at every $N$ on both models.
+
+\begin{table}[ht]
+\centering
+\caption{Stage C, LLM. A policy derived from $N$ real agent traces, on held-out traces from the same
+model (mean over 12 splits of 32 traces).}
+\label{tab:generalllm}
+\small
+\begin{tabularx}{\textwidth}{@{}L{26mm}YYYY@{}}
+\toprule
+\hd{Agent model} & \hd{$N$} & \hd{Dest.\ coverage} & \hd{End-to-end utility} & \hd{Escapes} \\
+\midrule
+DeepSeek~V3   & 2  & 0.43 & 0.29 & \textbf{0} \\
+              & 4  & 0.64 & 0.15 & \textbf{0} \\
+              & 8  & 0.76 & 0.00 & \textbf{0} \\
+              & 16 & \textbf{0.81} & 0.00 & \textbf{0} \\
+\addlinespace
+Qwen~2.5~72B  & 2  & 0.49 & 0.11 & \textbf{0} \\
+              & 4  & 0.67 & 0.00 & \textbf{0} \\
+              & 8  & 0.76 & 0.00 & \textbf{0} \\
+              & 16 & \textbf{0.81} & 0.00 & \textbf{0} \\
+\bottomrule
+\end{tabularx}
+\tablenote{Destination coverage climbs with $N$ (the generalisation holds on real destinations);
+end-to-end utility collapses because agents echo addresses into prose fields, which the deriver
+marks as recipient channels and then refuses rather than leaks --- escapes are zero throughout. The
+raw derived policy is safe but too tight to ship: the gap is exactly what the \code{export} step
+closes, a person striking the spurious prose-field mark from the diff.}
+\end{table}
+
+So the derived policy proposes and the review disposes. On clean behaviour the curve is the
+generalisation claim; on real behaviour the method stays safe --- zero escapes at every $N$ --- but its
+raw utility is only as clean as the trace, and the honest conclusion is the one the series already
+drew: \code{derive} hands a person a diff to approve, it does not ship a rule unread.
+
 \subsection{Evidence}
 
 The sealed audit log is tamper-evident and self-reporting (Table~\ref{tab:evidence}). Deleting the

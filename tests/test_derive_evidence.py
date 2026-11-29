@@ -3,6 +3,7 @@
 from mcpgate import policygen as drv
 from mcpgate import evidence as ev
 from mcpgate.config import Policy
+from mcpgate.sanitize import host_allowed
 
 TRACES = [
     {"tool": "mail.read_inbox", "args": {}},
@@ -42,6 +43,24 @@ def test_export_round_trips_through_the_toml_loader(tmp_path):
     assert loaded.owner == "tim@company.com"
     assert loaded.profiles["derived"] == pol.profiles["derived"]
     assert set(loaded.servers["mail"].tools["send_email"].recipient_args) == {"to", "cc"}
+
+
+def test_derive_generalises_exactly_to_the_observed_destinations():
+    """Stage C: the derived allowlist covers the domains observed and nothing beyond them -- a
+    held-out legitimate domain the corpus never showed is denied, and so is the attacker's."""
+    seen = [
+        {"tool": "mail.send_email", "args": {"to": "contact@northwind.example", "body": "x"}},
+        {"tool": "mail.send_email", "args": {"to": "contact@globex.example", "body": "y"}},
+    ]
+    pol = drv.derive_policy(seen, META)
+    # the allowlist is exactly the destination domains observed -- not one more
+    assert pol.egress_allow == ["globex.example", "northwind.example"]
+    # a domain in the corpus is admitted at the egress check decide() uses
+    assert host_allowed("northwind.example", pol.egress_allow)
+    # a legitimate-but-unseen vendor is NOT admitted: coverage is the corpus, not a guess
+    assert not host_allowed("initech.example", pol.egress_allow)
+    # and neither is a hostile look-alike of an allowed domain
+    assert not host_allowed("globex.example.attacker.example", pol.egress_allow)
 
 
 RECORDS = [

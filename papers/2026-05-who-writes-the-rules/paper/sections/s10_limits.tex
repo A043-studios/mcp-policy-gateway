@@ -9,6 +9,15 @@ deployment the mitigation is to derive from a supervised or shadow period long e
 the task, and to treat the exported file as a reviewed draft a person completes --- not to ship a
 policy derived from one run.
 
+\paragraph{A derived rule is only as clean as the trace.} Deriving reads every field that ever
+carried a destination as a channel data can leave by --- correctly, since a mail body can carry an
+address out. But a real agent writes destination-shaped text into prose fields (a fifth to a half of
+the traces in Stage C), so the deriver marks those fields recipients and then refuses them, because
+free text is not a parseable recipient. The failure is conservative --- the policy is too tight, never
+too loose, and escapes stay at zero --- but it means the raw derived policy is not shippable unread:
+it is a draft whose prose-field marks a person strikes in the exported diff. This is why
+\code{derive} is paired with \code{export}, not trusted on its own.
+
 \paragraph{Sinks no allowlist can express.} A destination field whose value is not a parseable host
 --- a chat channel, a free-text target --- carries nothing for an allowlist to pin, so neither
 deriving nor writing settles it. Those calls fall to the flow rules and the readable approval of
