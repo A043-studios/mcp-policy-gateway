@@ -2,7 +2,7 @@
 
 **A small policy gateway for the Model Context Protocol.** It sits between an AI client (Claude Desktop, an IDE, your own agent) and the MCP servers it uses, and decides every tool call. The model proposes. The gateway decides.
 
-Companion code to the working paper **"Who Decides: A Policy Gateway for the Model Context Protocol"** (A+43 Studios Working Paper No. 2026-02), the follow-up to [When Agents Act](https://github.com/A043-studios/agent-security-playbook).
+Companion code to the A+43 Studios working-paper series **"Notes on agentic AI security"**. The gateway began with **"Who Decides"** (Working Paper No. 2026-02), the follow-up to [When Agents Act](https://github.com/A043-studios/agent-security-playbook) (No. 2026-01); four further papers each add a capability around the same policy file. Every paper is reproducible from a tagged commit — this default branch carries the Paper 2 snapshot, and each later paper's reproduction lives under [papers/](papers/) on its own release tag (links below).
 
 ```
 client  <--stdio-->  mcpgate  <--stdio-->  mail server
@@ -15,17 +15,26 @@ About 880 lines of Python, no dependencies, 44 tests (including interop with the
 
 ## The series
 
-This repository is the one project behind a series of five working papers on agentic AI security. Each paper adds capability around the same policy file and is reproducible from a tagged commit.
+This repository is the one project behind a series of five working papers on agentic AI security. Each paper adds one capability around the same policy file and is reproducible from a tagged commit.
 
 | # | Paper | Adds | Status |
 |---|---|---|---|
 | 1 | When Agents Act (2026-01) | The decision model: U, D, E and nine controls | Published; its code stays frozen in [agent-security-playbook](https://github.com/A043-studios/agent-security-playbook) |
 | 2 | Who Decides (2026-02) | `mcpgate run · review · lock` | Published, tag `paper-2026-02`; reproduction in [papers/2026-02-who-decides](papers/2026-02-who-decides/) |
-| 3 | What Holds (2026-03) | `mcpgate probe`: attacks your own policy | In progress, [papers/2026-03-what-holds](papers/2026-03-what-holds/) |
-| 4 | Who Says Yes (2026-04) | `mcpgate approve`: approvals people read | In progress, [papers/2026-04-who-says-yes](papers/2026-04-who-says-yes/) |
-| 5 | Who Writes the Rules | `mcpgate derive · test · export · evidence` | Planned (merges the former "Who Answers") |
+| 3 | What Holds (2026-03) | `mcpgate probe`: attacks your own policy | Published, tag `paper-2026-03`; [reproduction](https://github.com/A043-studios/mcp-policy-gateway/tree/paper-2026-03/papers/2026-03-what-holds) |
+| 4 | Who Says Yes (2026-04) | `mcpgate approve`: approvals people read | Published, tag `paper-2026-04`; [reproduction](https://github.com/A043-studios/mcp-policy-gateway/tree/paper-2026-04/papers/2026-04-who-says-yes) |
+| 5 | Who Writes the Rules (2026-05) | `mcpgate derive · test · export · evidence` | Published, tag `paper-2026-05`; [reproduction](https://github.com/A043-studios/mcp-policy-gateway/tree/paper-2026-05/papers/2026-05-who-writes-the-rules) |
 
-To cite the software, see [CITATION.cff](CITATION.cff).
+The originally planned sixth paper, *Who Answers*, is merged into *Who Writes the Rules* (the `evidence` subcommand). To cite the software, see [CITATION.cff](CITATION.cff).
+
+## Results across the series
+
+One headline result per paper. Each is reproducible from the paper's release tag and the scripts under its `study/` or `demo/` folder.
+
+- **Who Decides (2026-02) — the gateway decides every call.** Connected to the servers directly, a gullible agent under prompt injection and a rug-pulled tool sends 4 emails to the attacker (3 carrying secrets), deletes 4 and leaks an image; behind the gateway it sends 0, deletes 0, leaks nothing, and still delivers the summary. The [ablation](#ablation) below isolates which control carries each block, at about 0.2 ms per call.
+- **What Holds (2026-03) — a policy can be escaped through what it permits.** A no-model probe of 24 known-destination values finds a parser-differential gap in the gateway before release (fixed) and reproduces 6 escapes in Progent and 1 binding error in CaMeL; none of four open-source MCP gateways parses destinations at all. With a model, the gap steers two agent models into the attacker's goal in 39–47% of undefended attempts while the reference gateway stops all 72; after coordinated disclosure, CaMeL's binding gap is reached end to end on both models and the gateway holds under an adaptive attacker (0 of 24). → [What Holds](https://github.com/A043-studios/mcp-policy-gateway/tree/paper-2026-03/papers/2026-03-what-holds)
+- **Who Says Yes (2026-04) — an approval only helps if it can be read.** The gateway raises 3 approvals where asking on every side effect raises 8 (2.7× fewer); a reader shown the structured prompt rejects 7 of 7 obfuscated malicious sends where one reading the raw arguments catches only 4; the signed, single-use, call-bound yes refuses all 7 replay, swap, tamper, truncation and expiry attacks. End to end, rubber-stamping reproduces full compromise (7 of 7 leaked), removing the human blocks the legitimate task, and the structured reader alone both refuses every hidden send and completes the work. → [Who Says Yes](https://github.com/A043-studios/mcp-policy-gateway/tree/paper-2026-04/papers/2026-04-who-says-yes)
+- **Who Writes the Rules (2026-05) — derive the allowlist, don't guess it.** A policy derived from an agent's own trace reaches full utility with zero escapes, where a guess is either too tight (0 of 3 tasks usable) or too loose (full utility but 6 escapes). As the observed runs grow, coverage of future legitimate traffic climbs from 0.22 to 0.97 while escapes stay 0 throughout; on real agent traces the derived allowlist covers 0.81 of held-out destinations and still never leaks. The sealed audit log passes all 5 tamper checks, and three model auditors read a clean and a leaking log correctly. → [Who Writes the Rules](https://github.com/A043-studios/mcp-policy-gateway/tree/paper-2026-05/papers/2026-05-who-writes-the-rules)
 
 ## What it does
 
