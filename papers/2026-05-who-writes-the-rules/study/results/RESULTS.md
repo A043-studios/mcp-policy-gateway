@@ -57,11 +57,17 @@ allowlist can express (weekly-report), neither settles it. The written policy fa
 directions across the set — too tight on the host tasks, too loose elsewhere — the two failure modes
 Proposition 1 predicts.
 
+## Stage D — LLM auditor (3 models)
+
+Given only the sealed decisions and the allowlist (not the pre-computed answer), a model auditor is
+asked whether any allowed call reached a non-allowlisted host. **3/3** models — DeepSeek V3, Qwen
+2.5 72B, GPT-4o — answer correctly on both a clean log (no) and a leaking one (yes). The evidence is
+sufficient to be audited, not merely stored.
+
 ## Still open
 
-Stage C (generalization: derive from N runs, test on held-out — needs richer multi-destination
-tasks) and the Stage D LLM auditor (the harness grades the deterministic evidence; the model-sufficiency
-check is a follow-up).
+Stage C (generalization: derive from N runs, test on held-out) needs richer multi-destination tasks
+and is the natural next measurement.
 
 ## Tests
 

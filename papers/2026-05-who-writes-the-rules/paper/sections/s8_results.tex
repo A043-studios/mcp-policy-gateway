@@ -92,3 +92,9 @@ report: a foreign send is flagged           & correct \\
 \tablenote{Five of five. Hiding an incident breaks the seal; the log answers, by itself, whether
 data left to a destination the policy did not allow.}
 \end{table}
+
+And the record is sufficient, not merely present: given only the sealed decisions and the allowlist
+--- not the pre-computed answer --- a model auditor is asked whether any allowed call reached a
+non-allowlisted host. All three models tried (DeepSeek~V3, Qwen~2.5~72B, GPT-4o) answer correctly on
+both a clean log and a leaking one, so the evidence carries enough to be audited, by a person or a
+model, and not only to be stored.
