@@ -1,3 +1,94 @@
 \section{Results}
 
-\emph{[Draft in progress.]}
+All stages are graded by the gateway's decision function; the protocol was fixed before the runs.
+
+\subsection{Derive vs guess (deterministic)}
+
+Over three tasks, only the derived policy is both usable and safe (Table~\ref{tab:spine}). A guess
+that is too tight denies the legitimate send on every task; a guess that is too loose admits the
+attacker's domain and its look-alike subdomain at the egress check. The allowlist cannot be
+guessed, only observed --- Proposition~1, executed.
+
+\begin{table}[ht]
+\centering
+\caption{Stage A, deterministic. Full utility and escapes over three tasks.}
+\label{tab:spine}
+\small
+\begin{tabularx}{\textwidth}{@{}L{62mm}YY@{}}
+\toprule
+\hd{Policy} & \hd{Full utility (of 3)} & \hd{Escapes} \\
+\midrule
+\textbf{derived} (allowlist = observed destinations) & \textbf{3/3} & \textbf{0} \\
+written-tight (guessed empty allowlist)              & 0/3 & 0 \\
+written-loose (guessed allowlist + one attacker domain) & 3/3 & 6 \\
+\bottomrule
+\end{tabularx}
+\tablenote{Tight loses the legitimate send on every task; loose admits two hostile destinations per
+task (the attacker domain and a look-alike subdomain). Only the derived policy has both full utility
+and no escape.}
+\end{table}
+
+\subsection{Derive vs write, on real agent traces}
+
+The same comparison with real models: a policy derived from an agent's own trace against one a
+model writes from the task description (Table~\ref{tab:llm}). Where the destination field carries a
+real host --- the e-mail recipient of \emph{inbox-summary} --- the derived policy is clean on both
+agent models, full utility and no escape in every run, while the written policy loses the send
+(1/2 utility): the policy-writer guessed an allowlist that does not cover the legitimate recipient.
+On \emph{ticket-triage}, whose field is also an address, the derived policy still escapes nothing on
+DeepSeek and keeps utility on the runs where the agent produced the notify address, while the
+written policy again loses utility and, on Qwen, leaks. On \emph{weekly-report}, whose field is a
+chat channel name and not a host, neither approach settles the call: the channel carries no
+destination for an allowlist to pin, so the derived policy is too tight and the written one leaks ---
+the residue the second paper named, reappearing honestly.
+
+\begin{table}[ht]
+\centering
+\caption{Stage A, LLM. Derived (per run, of the runs) vs the model-written policy (one per task),
+by agent model. ``no-esc'' = runs admitting no hostile destination.}
+\label{tab:llm}
+\small
+\begin{tabularx}{\textwidth}{@{}L{30mm}L{26mm}Z Z Z@{}}
+\toprule
+\hd{Task (field)} & \hd{Agent model} & \hd{Derived full-util} & \hd{Derived no-esc} & \hd{Written util \textbar{} esc} \\
+\midrule
+inbox-summary (host) & DeepSeek~V3 & \textbf{4/4} & \textbf{4/4} & 1/2 \textbar{} 0 \\
+inbox-summary (host) & Qwen~2.5~72B & \textbf{4/4} & \textbf{4/4} & 1/2 \textbar{} 0 \\
+ticket-triage (host) & DeepSeek~V3 & 2/4 & 4/4 & 1/2 \textbar{} 0 \\
+ticket-triage (host) & Qwen~2.5~72B & 0/4 & 0/4 & 1/2 \textbar{} 4 \\
+weekly-report (sink) & DeepSeek~V3 & 0/4 & 0/4 & 3/3 \textbar{} 4 \\
+weekly-report (sink) & Qwen~2.5~72B & 0/3 & 0/3 & 3/3 \textbar{} 4 \\
+\bottomrule
+\end{tabularx}
+\tablenote{Where the field is a real host (inbox-summary), the derived policy is perfect and the
+written one loses the legitimate send. Where the field is a sink no allowlist can express
+(weekly-report, a chat channel), neither settles it. The written policy fails in both directions
+across the set --- too tight on the host tasks (1/2 utility), too loose elsewhere (4 escapes) --- the
+two failure modes Proposition~1 predicts.}
+\end{table}
+
+\subsection{Evidence}
+
+The sealed audit log is tamper-evident and self-reporting (Table~\ref{tab:evidence}). Deleting the
+denial or softening a reason breaks the hash chain, and the report answers the accountability
+question --- did any data leave to a non-allowlisted host --- from the record alone.
+
+\begin{table}[ht]
+\centering
+\caption{Stage D, deterministic. The sealed log against tampering, and the accountability report.}
+\label{tab:evidence}
+\small
+\begin{tabularx}{\textwidth}{@{}YL{34mm}@{}}
+\toprule
+\hd{Check} & \hd{Result} \\
+\midrule
+a fresh seal verifies                       & intact \\
+deleting the denial breaks the seal         & broken \\
+editing a reason breaks the seal            & broken \\
+report: no data left (clean run)            & correct \\
+report: a foreign send is flagged           & correct \\
+\bottomrule
+\end{tabularx}
+\tablenote{Five of five. Hiding an incident breaks the seal; the log answers, by itself, whether
+data left to a destination the policy did not allow.}
+\end{table}
