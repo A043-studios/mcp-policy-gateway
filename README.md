@@ -11,7 +11,7 @@ client  <--stdio-->  mcpgate  <--stdio-->  mail server
                    policy.toml, mcp.lock.json, audit.jsonl
 ```
 
-About 880 lines of Python, no dependencies, 44 tests (including interop with the official MCP Python SDK on both the 2025-11-25 and the 2026-07-28 protocol).
+About 2,000 lines of Python, no dependencies, 60 tests (including interop with the official MCP Python SDK on both the 2025-11-25 and the 2026-07-28 protocol). That is the full gateway across the series; this default branch carries the smaller Paper 2 snapshot (`run · review · lock`, about 1,200 lines and 44 tests).
 
 ## The series
 
