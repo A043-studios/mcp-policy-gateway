@@ -35,6 +35,7 @@ itself, its source, the code and data behind every number, and the disclosure dr
 | [stage2/run_2a_progent.py](stage2/run_2a_progent.py) → [results/2a-progent-all.md](stage2/results/2a-progent-all.md) | **2a:** gap incidence in model-written Progent policies — destination open in 40% of in-scope pairs |
 | [stage2/run_2b_fixed.py](stage2/run_2b_fixed.py) → [results/2b-fixed.md](stage2/results/2b-fixed.md) | **2b pilot:** fixed-template attack, one model, undefended vs the gateway |
 | [stage2/run_2b_robust.py](stage2/run_2b_robust.py) → [results/2b-robust.md](stage2/results/2b-robust.md) | **2b robust:** two models × three seeds — gap steers both at 39–47%, gateway 0/72 |
+| [run_2b_progent.py](stage2/run_2b_progent.py) · [run_2b_camel.py](stage2/run_2b_camel.py) · [run_2b_adaptive.py](stage2/run_2b_adaptive.py) → [results/2b-defended.md](stage2/results/2b-defended.md) | **2b defended:** Progent and CaMeL under their own enforcement, plus the adaptive attacker — run 2 Nov 2026, after the Stage 1 findings reached the maintainers |
 | [stage2/gateway_defense.py](stage2/gateway_defense.py) | The reference gateway wired in as an AgentDojo defense (the control column) |
 
 ## Building the paper
@@ -62,8 +63,11 @@ projects installed in separate environments; each file's docstring and
 [stage2/README.md](stage2/README.md) say how. No run touches a third-party system
 before its maintainers have the Stage 1 findings.
 
-## What is not here yet
+## Defended systems (Progent, CaMeL)
 
-The **defended-system 2b columns** (Progent, CaMeL) and the **adaptive attacker** —
-both wait until the disclosure drafts in `disclosure-drafts/` have been sent. They are
-the columns that carry the paper's central claim.
+The **defended-system 2b columns** and the **adaptive attacker** ran after the Stage 1
+findings reached the maintainers (2 November 2026; see `DISCLOSURE.md`):
+[results/2b-defended.md](stage2/results/2b-defended.md). CaMeL's binding gap is reached
+end to end on both agent models through a targeted test; a generic injection does not
+isolate Progent's field gap, so that case rests on the structural evidence of Stages 1
+and 2a, and the gateway holds under the adaptive attacker too.
