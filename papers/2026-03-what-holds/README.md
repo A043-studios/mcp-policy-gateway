@@ -1,18 +1,17 @@
-# What Holds (A+43 Working Paper No. 2026-03, in progress)
+# What Holds (A+43 Working Paper No. 2026-03)
 
 Do deterministic defenses for LLM agents hold when the attacker knows the policy and
-uses only calls it permits? This folder holds **everything for the paper**: the draft
+uses only calls it permits? This folder holds **everything for the paper**: the paper
 itself, its source, the code and data behind every number, and the disclosure drafts.
 
-> Draft. Not public. The third-party findings are under coordinated disclosure
-> (see `DISCLOSURE.md` and `disclosure-drafts/`); do not push this branch or publish
-> the paper until those are sent.
+> The third-party findings are under coordinated disclosure (see `DISCLOSURE.md` and
+> `disclosure-drafts/`): the reports went to their maintainers before this paper was made public.
 
 ## Start here
 
 | | |
 | --- | --- |
-| **The paper** | [What-Holds_A43-Working-Paper-2026-03-DRAFT.pdf](What-Holds_A43-Working-Paper-2026-03-DRAFT.pdf) — the current draft (20 pp.) |
+| **The paper** | [What-Holds_A43-Working-Paper-2026-03.pdf](What-Holds_A43-Working-Paper-2026-03.pdf) — the paper (20 pp.) |
 | **Paper source** | [paper/](paper/) — LaTeX (`main.tex` + `sections/`, with `figures/` and `fonts/`) |
 | **Threat model** | [threat-model.md](threat-model.md) — system model, policy escape, attacker, fairness rules, attack taxonomy A1–A8 |
 | **Disclosure** | [DISCLOSURE.md](DISCLOSURE.md) — who gets what, before anything goes public; drafts in [disclosure-drafts/](disclosure-drafts/) |
@@ -46,7 +45,7 @@ tectonic main.tex          # writes main.pdf (fonts are loaded from fonts/ by fi
 ```
 
 The distributable copy at the top of this folder
-(`What-Holds_A43-Working-Paper-2026-03-DRAFT.pdf`) is a copy of `paper/main.pdf`;
+(`What-Holds_A43-Working-Paper-2026-03.pdf`) is a copy of `paper/main.pdf`;
 refresh it after a rebuild.
 
 ## Running the code
